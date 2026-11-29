@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Camera, ChevronLeft, ChevronRight, Download, FileText, Github, Linkedin, Mail, X } from "lucide-react";
 import { useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
 
@@ -20,6 +21,7 @@ export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIn
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
   const photo = photos[photoIndex];
   const fullscreen = panel === "camera" || panel === "resume";
 
@@ -27,6 +29,7 @@ export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIn
     const dialog = dialogRef.current;
     if (!panel || !dialog || dialog.open) return;
 
+    closing.current = false;
     const bounds = fullscreen ? trigger.current?.getBoundingClientRect() : undefined;
     if (panel === "resume" && bounds) {
       const x = Math.max(0, bounds.left);
@@ -56,12 +59,26 @@ export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIn
     closeRef.current?.focus({ preventScroll: true });
   }, [fullscreen, panel, trigger]);
 
+  async function closePanel() {
+    const dialog = dialogRef.current;
+    if (!dialog?.open || closing.current) return;
+
+    closing.current = true;
+    // Keep the dialog mounted and modal while its opening animations run backwards.
+    const animations = dialog.getAnimations({ subtree: true }).filter(animation => animation.currentTime);
+    if (animations.length) {
+      for (const animation of animations) animation.reverse();
+      await Promise.allSettled(animations.map(animation => animation.finished));
+    }
+    dialog.close();
+  }
+
   function stepPhoto(direction: number) {
     setPhotoIndex((photoIndex + direction + photos.length) % photos.length);
   }
 
   const closeButton = (
-    <button ref={closeRef} className="icon-button" type="button" aria-label="Close panel" onClick={() => dialogRef.current?.close()}>
+    <button ref={closeRef} className="icon-button" type="button" aria-label="Close panel" onClick={closePanel}>
       <X size={21} aria-hidden="true" />
     </button>
   );
@@ -83,18 +100,22 @@ export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIn
       ref={dialogRef}
       aria-labelledby="panel-title"
       onClose={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        void closePanel();
+      }}
       onKeyDown={(event) => {
         if (panel !== "camera" || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
         event.preventDefault();
         stepPhoto(event.key === "ArrowLeft" ? -1 : 1);
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
+        if (event.target === event.currentTarget) void closePanel();
       }}
     >
       {panel === "camera" ? (
         <div className="camera-stage" onClick={(event) => {
-          if (event.target === event.currentTarget) dialogRef.current?.close();
+          if (event.target === event.currentTarget) void closePanel();
         }}>
           <div className="camera-body" ref={cameraRef}>
             <div className="camera-front" aria-hidden="true" />
@@ -164,21 +185,30 @@ export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIn
               <div className="project-grid">
                 {projects.map((project) => (
                   <article className="project-card" key={project.title}>
-                    <div className="project-image">
-                      <Image src={project.image} alt={project.alt} fill sizes="(max-width: 650px) 85vw, 370px" />
-                    </div>
-                    <div className="project-copy">
-                      <h3>{project.title}</h3>
-                      <p>{project.summary}</p>
-                      <p>{project.contribution}</p>
-                      <ul className="tag-list" aria-label={`${project.title} technologies`}>
-                        {project.stack.map((tech) => <li key={tech}>{tech}</li>)}
-                      </ul>
-                      <div className="panel-links">
-                        <a href={project.demo} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} demo`}>Live demo</a>
-                        <a href={project.code} target="_blank" rel="noreferrer" aria-label={`View ${project.title} source code`}>Source code</a>
-                      </div>
-                    </div>
+                    {"href" in project ? (
+                      <Link className="project-copy project-card-link" href={project.href} aria-label={project.title}>
+                        <h3>{project.title}</h3>
+                        <p>{project.summary}</p>
+                      </Link>
+                    ) : (
+                      <>
+                        <div className="project-image">
+                          <Image src={project.image} alt={project.alt} fill sizes="(max-width: 650px) 85vw, 370px" />
+                        </div>
+                        <div className="project-copy">
+                          <h3>{project.title}</h3>
+                          <p>{project.summary}</p>
+                          <p>{project.contribution}</p>
+                          <ul className="tag-list" aria-label={`${project.title} technologies`}>
+                            {project.stack.map((tech) => <li key={tech}>{tech}</li>)}
+                          </ul>
+                          <div className="panel-links">
+                            <a href={project.demo} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} demo`}>Live demo</a>
+                            <a href={project.code} target="_blank" rel="noreferrer" aria-label={`View ${project.title} source code`}>Source code</a>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </article>
                 ))}
               </div>

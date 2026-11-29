@@ -1,6 +1,6 @@
 # Andrew Liu’s desk
 
-This portfolio opens at a seated, first-person view of Andrew’s desk. Select an app on the monitor, the taped skills note, the instant camera, or the paper résumé. On a phone, the monitor has a six-app launcher. Each section supports keyboard navigation and Escape returns to the desk.
+This portfolio opens at a seated, first-person view of Andrew’s desk. Select an app on the monitor, the taped skills note, the instant camera, or the paper résumé. In portrait and compact landscape layouts, the six portfolio apps open from the iPhone. Each section supports keyboard navigation, and closing it returns focus to its launcher.
 
 ## Run
 
@@ -10,7 +10,7 @@ Use `npm ci` followed by `npm run dev`. The development server defaults to http:
 
 Open `blender/first-person-desk.blend` in Blender 5.3. The packed scene includes a left hand resting on the keyboard, a separate right-hand mouse rig, and the lights and materials for the walnut desk, woven mat, ceramic mug and keyboard. The 3344 × 1882 Cycles render uses the original 1672 × 941 camera framing.
 
-The desk and shelf use a single Cycles render. Moving the pointer or dragging a finger animates the WebGL hand and mouse rig and its contact shadow. With a mouse or trackpad, the entire view also pans slightly toward the cursor. On portrait phones, two crops of the same render frame the six-app launcher. The wallpaper and accessible controls share one LCD opening. Reduced motion disables the pan and uses a still image for the hand and mouse. An image fallback is also available when WebGL is unavailable.
+The desktop scene uses a single Cycles room render. Moving the pointer or dragging a finger animates the WebGL hand and mouse rig and its contact shadow. With a mouse or trackpad, the view also pans slightly toward the cursor. Reduced motion disables the pan and uses a still image for the hand and mouse. An image fallback is available when WebGL is unavailable. The phone scene uses `phone-room.webp` and a transparent `phone-grip.webp` from the same asset directory. The WebGL rig loads only in the desktop layout.
 
 To rebuild the original procedural scene and web assets from the project root:
 

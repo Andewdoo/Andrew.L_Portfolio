@@ -20,6 +20,21 @@ export const panelTitles = {
 
 export type Panel = keyof typeof panelTitles;
 
+export const portfolioApps = [
+  { panel: "about", label: "About Me" },
+  { panel: "projects", label: "Projects" },
+  { panel: "skills", label: "Skills" },
+  { panel: "contact", label: "Contact" },
+  { panel: "photos", label: "Photos" },
+  { panel: "resume", label: "Resume" },
+] as const;
+
+export const pitwallProject = {
+  title: "Pitwall",
+  summary: "Coming soon.",
+  href: "/projects/pitwall",
+} as const;
+
 export const projects = [
   {
     title: "Devlify",
@@ -41,6 +56,7 @@ export const projects = [
     demo: "https://elara-ai-web.vercel.app/",
     code: "https://github.com/Andewdoo/Elara.ai",
   },
+  pitwallProject,
 ];
 
 export const skillGroups = [

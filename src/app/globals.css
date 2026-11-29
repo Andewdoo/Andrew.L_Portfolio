@@ -61,7 +61,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
     transform: translate3d(calc(var(--look-x) * -.62%), calc(var(--look-y) * -.52%), 0) scale(1.016);
   }
 }
-.room-render, .mouse-rig, .skills-note img, .mouse-foreground img {
+.room-render, .mouse-rig, .skills-note img, .mouse-hand {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -70,15 +70,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   pointer-events: none;
   user-select: none;
 }
+.room-render { background: url("/scene/first-person/room.webp") center / 100% 100% no-repeat; }
 .mouse-rig { visibility: hidden; }
 .desk-frame[data-live=true] .mouse-rig { visibility: visible; }
-.desk-frame[data-live=true] :is(.mouse-foreground img, .keyboard-hand) { visibility: hidden; }
+.desk-frame[data-live=true] :is(.mouse-hand, .keyboard-hand) { visibility: hidden; }
 .keyboard-hand {
   position: absolute;
   left: calc(455 / 1672 * 100%);
   top: calc(690 / 941 * 100%);
   width: calc(240 / 1672 * 100%);
   height: calc(190 / 941 * 100%);
+  background: url("/scene/first-person/keyboard-hand.webp") center / 100% 100% no-repeat;
   pointer-events: none;
   user-select: none;
 }
@@ -170,7 +172,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   height: 30.3932%;
   pointer-events: none;
 }
-.mouse-foreground img {
+.mouse-hand {
+  background: url("/scene/first-person/hand.webp") center / 100% 100% no-repeat;
   transform-origin: 56% 100%;
   transform: skewX(calc(var(--travel-x) * -9deg)) scaleY(calc(1 - var(--travel-y) * .066 - var(--pressed) * .007));
 }
@@ -180,7 +183,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   background: radial-gradient(ellipse, #0006, #0005 22%, #0002 43%, transparent 72%);
   transform: translate(calc(var(--travel-x) * 11.7%), calc(var(--travel-y) * 11.7%));
 }
-.mobile-shelf { display: none; }
 
 .panel-links a {
   display: inline-flex;
@@ -192,82 +194,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   padding: .45rem .8rem;
   background: #ffffff08;
   text-decoration: none;
-}
-@media (orientation: portrait) and (max-width: 600px) {
-  .desk-viewport {
-    --shelf-scale: min(calc(clamp(72px, 24svh, 43vw) * 4.28 / 941), calc((100vw - 16px) / 614));
-    --upper-band: calc(var(--shelf-scale) * 941 / 4.28);
-    --lower-band: clamp(80px, 17svh, 28vw);
-    --table-scale: calc(var(--lower-band) / 288);
-    background: #292827;
-  }
-  .desk-frame { width: 100%; height: 100%; }
-  .room-render, .mouse-rig {
-    top: auto;
-    bottom: 0;
-    left: 50%;
-    translate: -50% 0;
-    height: calc(var(--table-scale) * 941);
-    width: calc(var(--table-scale) * 1672);
-  }
-  .keyboard-hand {
-    left: calc(50% + (455 - 836) * var(--table-scale));
-    top: auto;
-    bottom: calc((941 - 880) * var(--table-scale));
-    width: calc(240 * var(--table-scale));
-    height: calc(190 * var(--table-scale));
-  }
-  .mobile-shelf {
-    display: block;
-    position: absolute;
-    inset: 0 0 auto;
-    pointer-events: none;
-    height: var(--upper-band);
-    background: url("/scene/first-person/room.webp") no-repeat;
-    background-size: calc(1672 * var(--shelf-scale)) auto;
-    background-position: calc(50% - 56 * var(--shelf-scale)) top;
-  }
-  .monitor-glass {
-    inset: var(--upper-band) 0 var(--lower-band);
-    width: auto;
-    height: auto;
-    clip-path: none;
-    border: clamp(6px,1.8vw,12px) solid #221e24;
-    border-top-color: #3d3134;
-    border-bottom-color: #30262a;
-    border-radius: 6px;
-    box-shadow: 0 1px 4px #0d0b12;
-  }
-  .skills-note {
-    top: calc(var(--upper-band) - 4px);
-    left: auto;
-    right: 1%;
-    width: min(23%,102px);
-    height: auto;
-    aspect-ratio: 189 / 152;
-  }
-  .desk-frame :is(.prop-target, .shelf-print) {
-    --prop-scale: var(--shelf-scale);
-    --prop-origin: 0px;
-    --prop-center: 892;
-    z-index: 2;
-    left: calc(50% + (var(--u) - var(--prop-center)) * var(--prop-scale));
-    top: calc(var(--prop-origin) + var(--v) * var(--prop-scale));
-    width: calc(var(--w) * var(--prop-scale));
-    height: calc(var(--h) * var(--prop-scale));
-  }
-  .desk-frame .prop-resume {
-    --prop-scale: var(--table-scale);
-    --prop-origin: calc(100% - 941 * var(--table-scale));
-    --prop-center: 836;
-  }
-  .mouse-foreground {
-    left: calc(50% + 294 * var(--table-scale));
-    width: calc(542 * var(--table-scale));
-    top: auto;
-    bottom: 0;
-    height: calc(var(--lower-band) * .993);
-  }
 }
 
 .portfolio-dialog {
@@ -284,7 +210,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   color: var(--ink);
   box-shadow: 0 24px 90px #080509b8;
 }
-.portfolio-dialog[open] { animation: panel-appear .18s ease-out; }
+.portfolio-dialog[open] { animation: panel-appear .18s ease-out both; }
 .portfolio-dialog::backdrop { background: #100b145c; }
 @media (min-width: 950px) and (min-height: 580px) and (orientation: landscape) {
   .portfolio-dialog {
@@ -348,6 +274,28 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
 .project-image img { object-fit: contain; }
 .project-copy, .skill-group { padding: 1rem; }
 .project-copy h3 { font: 400 1.65rem/1.2 var(--serif); }
+.project-card-link { display: block; height: 100%; text-decoration: none; }
+.project-card-link h3 { color: var(--accent); text-decoration: underline; text-underline-offset: .16em; }
+.project-card-link:hover, .project-card-link:focus-visible { background: #ffd09612; }
+.project-card-link:focus-visible { outline-offset: -4px; }
+
+.project-page {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: clamp(1rem, 6vw, 4rem);
+}
+.project-page article {
+  width: min(100%, 42rem);
+  padding: clamp(1.5rem, 6vw, 4rem);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.project-page h1 { margin: 2rem 0 .5rem; font: 400 clamp(2.75rem, 8vw, 4.5rem)/1.05 var(--serif); }
+.project-page p { margin: 0; color: var(--muted); }
+.project-page a { color: var(--accent); text-underline-offset: .16em; }
+
 .tag-list { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 0; padding: 0; list-style: none; }
 .tag-list li {
   border: 1px solid #d4afdc33;
@@ -459,15 +407,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
 }
 .resume-preview { display: block; width: 100%; height: auto; }
 
-.portfolio-dialog--camera { background: transparent; }
+.portfolio-dialog--camera { --camera-motion-duration: 1.2s; background: transparent; }
 .portfolio-dialog--camera[open] { animation: none; }
 .portfolio-dialog--camera::backdrop {
   background:
     linear-gradient(#100b0cc9, transparent 30%),
     radial-gradient(ellipse at 51% 54%, #28191857, #120d10d9 88%);
-  animation: camera-dim .85s ease-out both;
 }
-@keyframes camera-dim { from { opacity: 0; } }
+.portfolio-dialog--camera[open]::backdrop { animation: camera-dim var(--camera-motion-duration) ease-out both; }
+@keyframes camera-dim {
+  from { opacity: 0; }
+  /* Dimming reaches full opacity after .85s of the 1.2s camera motion. */
+  70.833%, to { opacity: 1; }
+}
 
 .camera-stage {
   position: relative;
@@ -492,8 +444,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   scale: 1;
   transform: rotateY(0deg) rotateX(0deg) rotateZ(0deg);
   animation:
-    camera-lift 1.2s cubic-bezier(.25, .42, .23, 1) backwards,
-    camera-turn 1.2s cubic-bezier(.49, .04, .34, 1) backwards;
+    camera-lift var(--camera-motion-duration) cubic-bezier(.25, .42, .23, 1) both,
+    camera-turn var(--camera-motion-duration) cubic-bezier(.49, .04, .34, 1) both;
 }
 @keyframes camera-lift {
   from {

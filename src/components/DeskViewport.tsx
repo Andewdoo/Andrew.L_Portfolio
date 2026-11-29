@@ -9,6 +9,7 @@ import MonitorDesktop from "./MonitorDesktop";
 
 type Props = {
   onSelect: (panel: Panel, trigger: HTMLElement) => void;
+  animate: boolean;
 };
 const asset = "/scene/first-person/";
 const propTargets = [
@@ -29,12 +30,12 @@ function propStyle({ rect: [x, y, width, height], shape }: {
   return { "--u": x, "--v": y, "--w": width, "--h": height, "--prop-shape": shape } as CSSProperties;
 }
 
-export default function DeskViewport({ onSelect }: Props) {
+export default function DeskViewport({ onSelect, animate }: Props) {
   const desk = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const layer = desk.current, surface = canvas.current;
-    if (!layer || !surface) return;
+    if (!animate || !layer || !surface) return;
     const controller = new AbortController();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     let gpu: DeskRenderer | undefined;
@@ -132,23 +133,22 @@ export default function DeskViewport({ onSelect }: Props) {
       cancelAnimationFrame(frame);
       resetRenderer();
     };
-  }, []);
+  }, [animate]);
 
   return (
     <main className="desk-viewport" aria-label="Andrew Liu’s portfolio">
       <div className="desk-frame" ref={desk}>
-        <img className="room-render" src={asset + "room.webp"} alt="" fetchPriority="high" draggable={false} />
-        <div className="mobile-shelf" aria-hidden="true" />
+        <div className="room-render" aria-hidden="true" />
         {shelfPrints.map(print => (
           <div className="shelf-print" key={print.photo.image} style={propStyle(print)}>
             <Image src={print.photo.image} alt={print.photo.alt} fill quality={90} loading="eager" draggable={false}
               sizes="(min-width: 4200px) 9vw, 384px" />
           </div>
         ))}
-        <img className="keyboard-hand" src={asset + "keyboard-hand.webp"} alt="" draggable={false} />
+        <div className="keyboard-hand" aria-hidden="true" />
         <div className="mouse-foreground" aria-hidden="true">
           <div className="mouse-shadow" />
-          <img src={asset + "hand.webp"} alt="" draggable={false} />
+          <div className="mouse-hand" />
         </div>
         <canvas className="mouse-rig" ref={canvas} aria-hidden="true" />
         <div className="monitor-glass"><MonitorDesktop onSelect={onSelect} /></div>
