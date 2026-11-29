@@ -6,6 +6,6 @@ export default function nextConfig(phase: string): NextConfig {
     devIndicators: false,
     images: { qualities: [75, 90] },
     distDir: process.env.NEXT_DIST_DIR
-      ?? (phase === PHASE_DEVELOPMENT_SERVER ? ".next-development" : ".next-production"),
+      ?? (phase === PHASE_DEVELOPMENT_SERVER ? ".next-development" : ".next"),
   };
 }
