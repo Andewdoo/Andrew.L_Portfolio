@@ -2,18 +2,18 @@
   --desk-width: 100vw;
   --desk-height: min(calc(var(--desk-width) * 941 / 1672), 108svh);
   color-scheme: light;
-  --bg: #e9ebe5;
-  --surface: #f2f2ed;
-  --ink: #263431;
-  --muted: #52605b;
-  --accent: #34594d;
-  --accent-soft: #e4ebe5;
-  --line: #bdc6be;
-  --control-bg: #41423f;
-  --control-hover: #535550;
-  --control-selected: #2d302b;
-  --control-edge: #6b6e66;
-  --control-ink: #f8f7f0;
+  --bg: #fff;
+  --surface: #f5f4f1;
+  --ink: #292622;
+  --muted: #605a51;
+  --accent: #765321;
+  --accent-soft: #f1e8d8;
+  --line: #dbd7cf;
+  --control-bg: #f1efeb;
+  --control-hover: #e8e3da;
+  --control-edge: #8d7f69;
+  --control-ink: #44392a;
+  --surface-shadow: #30251816;
   --serif: Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -211,10 +211,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   padding: 0;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 24px 90px #171f1a66;
+  box-shadow: 0 24px 90px #17130f66;
 }
 .portfolio-dialog[open] { animation: panel-appear .18s ease-out both; }
-.portfolio-dialog::backdrop { background: #161e1b5c; }
+.portfolio-dialog::backdrop { background: #16120f80; }
 @media (min-width: 950px) and (min-height: 580px) and (orientation: landscape) {
   .portfolio-dialog {
     position: fixed;
@@ -223,8 +223,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     margin: 0;
     width: calc(var(--desk-width) * 760 / 1672);
     height: calc(var(--desk-height) * .387);
-    box-shadow: 0 3px 13px #17201b60;
-    scrollbar-color: #9ba8a2 var(--bg);
+    box-shadow: 0 3px 13px #17130f66;
+    scrollbar-color: var(--control-edge) var(--bg);
   }
 }
 @keyframes panel-appear { from { opacity: 0; transform: translateY(7px); } }
@@ -326,8 +326,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .portfolio-dialog--resume {
   --line: #dadce0;
   --ink: #202124;
-  color-scheme: light;
-  background: #e5e3df;
+  background: var(--surface);
   scrollbar-color: auto;
 }
 .portfolio-dialog--resume[open] { animation: resume-unfold .7s cubic-bezier(.22,.78,.24,1) both; }

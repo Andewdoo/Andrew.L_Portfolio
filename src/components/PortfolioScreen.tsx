@@ -1,12 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowUpRight, BriefcaseBusiness, Code2, Database, Gamepad2, Github, Laptop, Layers3, Linkedin,
-  Mail, MessageSquare, MountainSnow, Music2, Network, Send, Sparkles, UserRound, Wrench, X,
+  ArrowUpRight, Gamepad2, Github, Layers3, Linkedin, Mail, MessageSquare, MountainSnow,
+  Music2, Send, Sparkles, UserRound, Wrench, X,
 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode, type RefObject } from "react";
 
-import { owner, panelTitles, projects, skiPhoto, skillGroups } from "@/data/content";
+import { engineeringFocus, owner, panelTitles, projects, skiPhoto, skillGroups } from "@/data/content";
 import { PortfolioBackdrop, PortfolioHome, PortfolioNavigation, type ScreenPanel } from "./PortfolioHome";
 import "./portfolio-screen.css";
 
@@ -46,7 +46,7 @@ function MoreScreen() {
 function ProjectCard({ project, featured }: { project: Project; featured: boolean }) {
   return (
     <article className={"portfolio-cut portfolio-project" + (featured ? " portfolio-project--featured" : "")}>
-      <div className="portfolio-cut portfolio-project-art" data-preview={"image" in project}>
+      <div className="portfolio-cut portfolio-project-art" data-art={project.art} data-preview={"image" in project}>
         <Art name={project.art} />
         {"image" in project && <img className="portfolio-project-preview" src={project.image} alt={project.alt} />}
       </div>
@@ -110,64 +110,31 @@ function ProjectsScreen() {
   );
 }
 
-const skillIcons = [Code2, Laptop, Layers3, Database, Sparkles, Wrench] as const;
-const skillArt = ["laptop", "evidence", "laptop", "toolbox", "tutor", "toolbox"] as const;
-const coreSkills = ["TypeScript", "React", "FastAPI", "PostgreSQL"];
-
 function SkillsScreen() {
   return (
     <>
-      <div className="portfolio-skills-top">
-        <Card className="portfolio-skills-summary">
-          <h3 className="portfolio-cut portfolio-plaque"><Code2 aria-hidden="true" /> Developer Toolkit</h3>
-          <ul className="portfolio-meters">
-            {skillGroups.slice(0, 4).map(({ title, items }) => (
-              <li key={title}>
-                <span>{title}</span>
-                <span className="portfolio-meter" aria-hidden="true">
-                  {Array.from({ length: 6 }, (_, index) => <i key={index} data-filled={index < items.length} />)}
-                </span>
-                <span>{items.length}<span className="portfolio-sr"> tools</span></span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card className="portfolio-tree-card">
-          <h3 className="portfolio-cut portfolio-plaque"><Network aria-hidden="true" /> Skill Tree</h3>
-          <div className="portfolio-tree" role="group" aria-label="Jump to a skill group">
-            <span className="portfolio-cut portfolio-tree-root"><Code2 aria-hidden="true" /></span>
-            <ul>
-              {skillGroups.map(({ title }, index) => {
-                const Icon = skillIcons[index];
-                return (
-                  <li key={title}>
-                    <button type="button" className="portfolio-cut" aria-label={title} title={title}
-                      onClick={() => document.getElementById("portfolio-skill-" + index)?.focus()}>
-                      <Icon aria-hidden="true" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </Card>
-        <Card className="portfolio-loadout">
-          <h3 className="portfolio-cut portfolio-plaque"><BriefcaseBusiness aria-hidden="true" /> Current Loadout</h3>
-          <ul>{coreSkills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-        </Card>
-      </div>
-      <div className="portfolio-skills-grid">
-        {skillGroups.map(({ title, items }, index) => {
-          const Icon = skillIcons[index];
-          return (
-            <Card key={title} className="portfolio-skill-card">
-              <h3 id={"portfolio-skill-" + index} tabIndex={-1} className="portfolio-cut portfolio-plaque"><Icon aria-hidden="true" /> {title}</h3>
-              <Art name={skillArt[index]} />
-              <ul className="portfolio-list">{items.map((item) => <li key={item}>{item}</li>)}</ul>
+      <section className="portfolio-skills-section" aria-labelledby="engineering-focus-heading">
+        <h3 id="engineering-focus-heading">Engineering focus</h3>
+        <div className="portfolio-focus-grid">
+          {engineeringFocus.map(({ title, description }) => (
+            <Card key={title} className="portfolio-skill-card portfolio-focus-card">
+              <h4>{title}</h4>
+              <p>{description}</p>
             </Card>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      </section>
+      <section className="portfolio-skills-section" aria-labelledby="technical-skills-heading">
+        <h3 id="technical-skills-heading">Technical skills</h3>
+        <div className="portfolio-skills-grid">
+          {skillGroups.map(({ title, items }) => (
+            <Card key={title} className="portfolio-skill-card">
+              <h4>{title}</h4>
+              <ul className="portfolio-stack">{items.map((item) => <li key={item}>{item}</li>)}</ul>
+            </Card>
+          ))}
+        </div>
+      </section>
     </>
   );
 }
@@ -184,7 +151,7 @@ function ContactScreen() {
   return (
     <>
       <div className="portfolio-contact-grid">
-        <div className="portfolio-cut portfolio-contact-art"><Art name="writing" /></div>
+        <div className="portfolio-cut portfolio-contact-art"><Art name="writing-black" /></div>
         <Card className="portfolio-compose">
           <form onSubmit={openDraft} aria-label="Write Andrew an email">
             <label>

@@ -1,22 +1,7 @@
 .portfolio-theme {
-  --bg: #f6ede4;
-  --surface: #fbf4ed;
-  --ink: #35271e;
-  --muted: #58483c;
-  --accent: #874b34;
-  --accent-soft: #efe1d3;
-  --line: #d9c9ba;
-  --control-bg: #514033;
-  --control-hover: #674f3e;
-  --control-selected: #493629;
-  --control-edge: #a28873;
-  --control-ink: #fff6ed;
-  --portfolio-clay: #a16349;
-  --portfolio-tile: #eaded2;
-  --portfolio-tile-hover: #dfcfc0;
-  --portfolio-background: radial-gradient(ellipse at 58% 36%, #fbf4ec 0, var(--bg) 72%, #efe1d3 125%);
+  --monitor-background: #edeae5;
   color: var(--ink);
-  background: var(--portfolio-background);
+  background: var(--monitor-background);
   font-family: var(--sans);
 }
 
@@ -35,17 +20,17 @@
 }
 
 .portfolio-landscape::before {
-  background: linear-gradient(91deg, #d8c7b7, #edddd0 48%, #e5d4c5);
+  background: linear-gradient(91deg, #e7e4db, #e1ddcf 48%, #e8e3d9);
   clip-path: polygon(0 56%, 2% 53%, 4.5% 46%, 5.7% 44%, 8.5% 51%, 11% 59%, 14% 55%, 17.2% 45%, 20% 51%, 23% 56%, 27% 57%, 32% 54%, 37% 58%, 43% 60%, 49% 50%, 50% 50%, 53% 42%, 54% 41%, 58% 50%, 60% 55%, 62.5% 49%, 65% 55%, 68% 61%, 73% 57%, 83% 55%, 90% 57%, 94% 49%, 97.7% 36%, 98.5% 36%, 100% 39%, 100% 100%, 0 100%);
 }
 
 .portfolio-landscape::after {
-  background: linear-gradient(98deg, #bcaea0, #c4b4a5 47%, #b6a597);
+  background: linear-gradient(98deg, #dbd5c8, #e2dcd1 47%, #d9d3c7);
   clip-path: polygon(0 99%, 5% 89%, 9% 79%, 14% 67%, 18% 63%, 23% 51%, 26.5% 43%, 28.5% 43%, 31% 37%, 33% 30%, 36% 23%, 38% 30%, 41% 41%, 43.5% 41%, 47% 51%, 51.5% 62%, 55.5% 69%, 58% 70%, 63% 78%, 68.5% 87%, 73% 96%, 78% 88%, 83% 80%, 87% 72%, 91% 61%, 94% 62%, 97% 60%, 100% 65%, 100% 100%, 0 100%);
 }
 
 .portfolio-landscape span {
-  background: linear-gradient(99deg, #d1bfae, #e2d3c5 51%, #d3c1b1);
+  background: linear-gradient(99deg, #e3ded3, #e6e0d5 51%, #ded7cb);
   clip-path: polygon(0 64%, 3% 67%, 8% 65%, 12% 59%, 17% 60%, 24% 68%, 30% 74%, 37% 69%, 44% 65%, 50% 68%, 55% 71%, 59% 69%, 65% 57%, 67% 56%, 70% 49%, 72% 41%, 74% 40%, 75.7% 32%, 77% 32%, 79% 29%, 81.5% 20%, 83% 22%, 85% 29%, 89% 42%, 92% 47%, 94% 54%, 97% 61%, 100% 68%, 100% 100%, 0 100%);
 }
 
@@ -59,16 +44,16 @@
   border: 0;
   border-radius: .72em;
   padding: .32em .1em;
-  background: var(--portfolio-tile);
+  background: var(--control-bg);
   color: var(--ink);
   font-weight: 650;
   line-height: 1.1;
   touch-action: manipulation;
 }
 .portfolio-navigation button svg { width: 1.75em; height: 1.75em; stroke-width: 2.15; }
-.portfolio-navigation button:hover { background: var(--portfolio-tile-hover); }
-.portfolio-navigation button[aria-current="page"] { background: var(--control-bg); color: var(--control-ink); }
-.portfolio-navigation button[aria-current="page"]:hover { background: var(--control-hover); }
+.portfolio-navigation button:hover { background: var(--control-hover); }
+.portfolio-navigation button[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+.portfolio-navigation button[aria-current="page"]:hover { background: #e9dcc2; }
 .portfolio-navigation button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .portfolio-eyebrow {
@@ -89,7 +74,7 @@
   width: 3.6em;
   height: max(1px, .15em);
   border-radius: 1em;
-  background: var(--line);
+  background: var(--control-edge);
   content: "";
 }
 
@@ -107,6 +92,8 @@
   height: auto;
   aspect-ratio: 1 / 1.025;
   border-radius: 10.5%;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
   object-fit: cover;
 }
 .portfolio-home-copy { min-width: 0; }
@@ -124,7 +111,7 @@
   height: .095em;
   margin: .41em 0 .52em;
   border-radius: 1em;
-  background: var(--portfolio-clay);
+  background: var(--accent);
   content: "";
 }
 .portfolio-home-intro {
@@ -156,7 +143,7 @@
 .portfolio-home-facts li:first-child { padding-left: 0; white-space: nowrap; }
 .portfolio-home-facts li:last-child { padding-right: 0; }
 .portfolio-home-facts li + li span { max-width: 8em; }
-.portfolio-home .portfolio-home-facts svg { flex: 0 0 auto; width: 1.72em; height: 1.72em; color: currentColor; stroke-width: 2.35; }
+.portfolio-home .portfolio-home-facts svg { flex: 0 0 auto; width: 1.72em; height: 1.72em; color: var(--accent); stroke-width: 2.35; }
 
 .monitor-desktop {
   --screen-unit: min(1cqw, 1.92cqh);

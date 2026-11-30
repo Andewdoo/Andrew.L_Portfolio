@@ -33,14 +33,14 @@ export const pitwallProject = {
   summary: "Coming soon.",
   href: "/projects/pitwall",
   category: "In progress",
-  art: "pitwall",
+  art: "pitwall-red",
 } as const;
 
 export const projects = [
   {
     title: "Devlify",
     category: "AI / ML",
-    art: "tutor",
+    art: "tutor-blue",
     summary: "An AI learning workspace with subject-specific tutors, file analysis, and saved conversations.",
     contribution: "I built the tutoring interface and a FastAPI backend that saves each learner’s chat history.",
     stack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL"],
@@ -66,12 +66,25 @@ export const projects = [
 ];
 
 export const skillGroups = [
-  { title: "Languages", items: ["TypeScript", "JavaScript", "Python", "C++", "SQL", "MATLAB"] },
-  { title: "Frontend", items: ["React", "Next.js", "TanStack Query", "Tailwind CSS"] },
-  { title: "Backend", items: ["Node.js", "FastAPI", "SQLAlchemy", "Celery"] },
-  { title: "Data & infrastructure", items: ["PostgreSQL", "MongoDB", "pgvector", "Redis", "Docker", "AWS"] },
-  { title: "AI workflows", items: ["LangGraph", "LangChain", "DeepSeek"] },
-  { title: "Tooling", items: ["Git", "GitHub", "Sentry", "Pytest", "Ruff"] },
+  { title: "Languages", items: ["TypeScript", "JavaScript", "Python", "SQL", "C/C++", "HTML/CSS", "MATLAB"] },
+  { title: "Frontend & backend", items: ["React", "Next.js", "Node.js", "FastAPI", "SQLAlchemy", "Celery", "REST APIs", "WebSockets"] },
+  { title: "Data & infrastructure", items: ["PostgreSQL", "MongoDB", "AWS (EC2, S3)", "Docker", "pgvector", "Redis"] },
+  { title: "AI & tools", items: ["Git", "GitHub CI/CD", "pytest", "LangGraph", "LangChain"] },
+];
+
+export const engineeringFocus = [
+  {
+    title: "Full-stack development",
+    description: "Built React and Next.js interfaces with FastAPI endpoints and PostgreSQL persistence. Used WebSockets and server-sent events (SSE) for live updates.",
+  },
+  {
+    title: "Agentic orchestration",
+    description: "Coordinated multi-agent workflows with LangGraph, DeepSeek, Celery, and Redis. Built a racing simulator that validates agent decisions against live race state.",
+  },
+  {
+    title: "Retrieval-augmented generation (RAG)",
+    description: "Built an evidence pipeline that stores source embeddings in pgvector, retrieves relevant passages for each claim, and cites those passages in generated reports.",
+  },
 ];
 
 export const skiPhoto = {
