@@ -1,37 +1,54 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { Camera, ChevronLeft, ChevronRight, Download, FileText, Github, Linkedin, Mail, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Download, FileText, X } from "lucide-react";
 import { useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
 
-import { owner, panelTitles, photos, projects, skillGroups, type Panel } from "@/data/content";
+import { owner, panelTitles, photos, type Panel } from "@/data/content";
+import { isScreenPanel } from "./PortfolioHome";
+import PortfolioScreen from "./PortfolioScreen";
 
 const lensSides = Array.from({ length: 24 }, (_, index) => index);
 
 type Props = {
   panel: Panel | null;
+  monitor: HTMLElement | null;
+  fromPhone: boolean;
   trigger: RefObject<HTMLElement | null>;
   photoIndex: number;
   setPhotoIndex: (index: number) => void;
+  onNavigate: (panel: Panel) => void;
   onClose: () => void;
 };
 
-export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIndex, onClose }: Props) {
+function positionMonitorTransition(dialog: HTMLDialogElement, monitor: HTMLElement) {
+  const { left, top, width, height } = monitor.getBoundingClientRect();
+  dialog.style.setProperty("--entry-x", `${left}px`);
+  dialog.style.setProperty("--entry-y", `${top}px`);
+  dialog.style.setProperty("--entry-scale-x", String(width / dialog.offsetWidth));
+  dialog.style.setProperty("--entry-scale-y", String(height / dialog.offsetHeight));
+}
+
+export default function PortfolioDialog({ panel, monitor, fromPhone, trigger, photoIndex, setPhotoIndex, onNavigate, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
   const photo = photos[photoIndex];
   const fullscreen = panel === "camera" || panel === "resume";
+  const screenPanel = isScreenPanel(panel) ? panel : null;
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (!panel || !dialog || dialog.open) return;
+    if (!panel || !dialog) return;
+    if (dialog.open) {
+      if (screenPanel) dialog.scrollTop = 0;
+      return;
+    }
 
     closing.current = false;
     const bounds = fullscreen ? trigger.current?.getBoundingClientRect() : undefined;
-    if (panel === "resume" && bounds) {
+    if (panel === "resume" && bounds && !monitor) {
       const x = Math.max(0, bounds.left);
       const y = Math.max(0, bounds.top);
       dialog.style.setProperty("--entry-x", `${x}px`);
@@ -41,7 +58,8 @@ export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIn
     }
 
     dialog.showModal();
-    if (fullscreen) dialog.scrollTop = 0;
+    if (monitor) positionMonitorTransition(dialog, monitor);
+    if (fullscreen || monitor || screenPanel) dialog.scrollTop = 0;
 
     const camera = cameraRef.current;
     const stage = camera?.parentElement;
@@ -57,13 +75,14 @@ export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIn
     }
 
     closeRef.current?.focus({ preventScroll: true });
-  }, [fullscreen, panel, trigger]);
+  }, [fullscreen, monitor, panel, screenPanel, trigger]);
 
   async function closePanel() {
     const dialog = dialogRef.current;
     if (!dialog?.open || closing.current) return;
 
     closing.current = true;
+    if (monitor && monitor.offsetWidth) positionMonitorTransition(dialog, monitor);
     // Keep the dialog mounted and modal while its opening animations run backwards.
     const animations = dialog.getAnimations({ subtree: true }).filter(animation => animation.currentTime);
     if (animations.length) {
@@ -96,7 +115,7 @@ export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIn
 
   return (
     <dialog
-      className={`portfolio-dialog${fullscreen ? ` portfolio-dialog--${panel}` : ""}`}
+      className={`portfolio-dialog${fullscreen ? ` portfolio-dialog--${panel}` : ""}${monitor ? " portfolio-dialog--monitor" : ""}${screenPanel ? " portfolio-dialog--screen portfolio-theme" : ""}`}
       ref={dialogRef}
       aria-labelledby="panel-title"
       onClose={onClose}
@@ -113,7 +132,9 @@ export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIn
         if (event.target === event.currentTarget) void closePanel();
       }}
     >
-      {panel === "camera" ? (
+      {screenPanel ? (
+        <PortfolioScreen panel={screenPanel} closeRef={closeRef} onClose={closePanel} onNavigate={onNavigate} fromPhone={fromPhone} />
+      ) : panel === "camera" ? (
         <div className="camera-stage" onClick={(event) => {
           if (event.target === event.currentTarget) void closePanel();
         }}>
@@ -174,70 +195,11 @@ export default function PortfolioDialog({ panel, trigger, photoIndex, setPhotoIn
           </header>
 
           <div className="panel-body">
-            {panel === "about" && (
-              <div className="about-copy">
-                <p>I’m Andrew Liu. I study Computer Engineering at McMaster University. I learn by building the whole system, from what someone sees on screen to the services that make it work.</p>
-                <p>My recent projects explore how software can help people learn and check the evidence behind AI-generated answers. Away from my desk, I enjoy skiing and getting out on the water.</p>
-              </div>
-            )}
-
-            {panel === "projects" && (
-              <div className="project-grid">
-                {projects.map((project) => (
-                  <article className="project-card" key={project.title}>
-                    {"href" in project ? (
-                      <Link className="project-copy project-card-link" href={project.href} aria-label={project.title}>
-                        <h3>{project.title}</h3>
-                        <p>{project.summary}</p>
-                      </Link>
-                    ) : (
-                      <>
-                        <div className="project-image">
-                          <Image src={project.image} alt={project.alt} fill sizes="(max-width: 650px) 85vw, 370px" />
-                        </div>
-                        <div className="project-copy">
-                          <h3>{project.title}</h3>
-                          <p>{project.summary}</p>
-                          <p>{project.contribution}</p>
-                          <ul className="tag-list" aria-label={`${project.title} technologies`}>
-                            {project.stack.map((tech) => <li key={tech}>{tech}</li>)}
-                          </ul>
-                          <div className="panel-links">
-                            <a href={project.demo} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} demo`}>Live demo</a>
-                            <a href={project.code} target="_blank" rel="noreferrer" aria-label={`View ${project.title} source code`}>Source code</a>
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  </article>
-                ))}
-              </div>
-            )}
-
-            {panel === "skills" && (
-              <div className="skill-grid">
-                {skillGroups.map((group) => (
-                  <section key={group.title} className="skill-group">
-                    <h3>{group.title}</h3>
-                    <ul className="tag-list">{group.items.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-                  </section>
-                ))}
-              </div>
-            )}
-
             {panel === "resume" && (
               <figure className="resume-sheet">
                 <Image className="resume-preview" src="/scene/resume-preview.webp" width={1005} height={1300} loading="eager"
                   sizes="(max-width: 650px) calc(100vw - 28px), (max-width: 1069px) 94vw, 1005px" alt="Preview of Andrew Liu’s resume. Open the PDF for selectable text." />
               </figure>
-            )}
-
-            {panel === "contact" && (
-              <address className="contact-list">
-                <a href={`mailto:${owner.email}`}><Mail size={21} aria-hidden="true" /><span>{owner.email}</span></a>
-                <a href={owner.github} target="_blank" rel="noreferrer"><Github size={21} aria-hidden="true" /><span>GitHub</span></a>
-                <a href={owner.linkedin} target="_blank" rel="noreferrer"><Linkedin size={21} aria-hidden="true" /><span>LinkedIn</span></a>
-              </address>
             )}
 
             {panel === "photos" && (

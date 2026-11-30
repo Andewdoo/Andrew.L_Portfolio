@@ -8,10 +8,9 @@ import type { DeskRenderer } from "@/lib/deskScene";
 import MonitorDesktop from "./MonitorDesktop";
 
 type Props = {
-  onSelect: (panel: Panel, trigger: HTMLElement) => void;
+  onSelect: (panel: Panel, trigger: HTMLElement, monitor?: HTMLElement | null) => void;
   animate: boolean;
 };
-const asset = "/scene/first-person/";
 const propTargets = [
   { label: "Open my résumé", rect: [43,717,377,183], panel: "resume",
     shape: "polygon(37% 0, 100% 10%, 83% 100%, 0 90%)" },
@@ -41,7 +40,7 @@ export default function DeskViewport({ onSelect, animate }: Props) {
     let gpu: DeskRenderer | undefined;
     let generation = 0;
     let frame = 0, previous = 0;
-    const goal = { x: 0, y: 0, p: 0, lookX: 0, lookY: 0 };
+    const goal = { x: 0, y: 0, p: 0, lookY: 0 };
     const pose = { ...goal };
     function paint(time: number) {
       frame = 0;
@@ -50,8 +49,8 @@ export default function DeskViewport({ onSelect, animate }: Props) {
       const lookEase = reduce.matches ? 1 : 1 - Math.exp(-elapsed / 110);
       previous = time;
       let moving = false;
-      for (const key of ["x", "y", "p", "lookX", "lookY"] as const) {
-        const ease = key === "lookX" || key === "lookY" ? lookEase : handEase;
+      for (const key of ["x", "y", "p", "lookY"] as const) {
+        const ease = key === "lookY" ? lookEase : handEase;
         pose[key] += (goal[key] - pose[key]) * ease;
         if (Math.abs(goal[key] - pose[key]) < .002) pose[key] = goal[key];
         moving ||= pose[key] !== goal[key];
@@ -59,7 +58,6 @@ export default function DeskViewport({ onSelect, animate }: Props) {
       layer!.style.setProperty("--travel-x", String(pose.x));
       layer!.style.setProperty("--travel-y", String(pose.y));
       layer!.style.setProperty("--pressed", String(pose.p));
-      layer!.style.setProperty("--look-x", String(pose.lookX));
       layer!.style.setProperty("--look-y", String(pose.lookY));
       gpu?.draw(pose.x, pose.y, pose.p);
       if (moving) requestPaint();
@@ -70,11 +68,10 @@ export default function DeskViewport({ onSelect, animate }: Props) {
       const limit = reduce.matches ? 0 : event.pointerType === "touch" ? .65 : 1;
       goal.x = limit * Math.max(-1, Math.min(1, event.clientX / window.innerWidth * 2 - 1));
       goal.y = limit * Math.max(-1, Math.min(1, event.clientY / window.innerHeight * 2 - 1));
-      goal.lookX = event.pointerType === "touch" ? 0 : goal.x;
       goal.lookY = event.pointerType === "touch" ? 0 : goal.y;
       requestPaint();
     }
-    function rest() { goal.x = goal.y = goal.p = goal.lookX = goal.lookY = 0; requestPaint(); }
+    function rest() { goal.x = goal.y = goal.p = goal.lookY = 0; requestPaint(); }
     function press(event: PointerEvent) {
       move(event);
       if (!reduce.matches) goal.p = 1;
@@ -152,10 +149,6 @@ export default function DeskViewport({ onSelect, animate }: Props) {
         </div>
         <canvas className="mouse-rig" ref={canvas} aria-hidden="true" />
         <div className="monitor-glass"><MonitorDesktop onSelect={onSelect} /></div>
-        <button className="skills-note desk-object" type="button" aria-label="Open my skills note" aria-haspopup="dialog"
-          onClick={e => onSelect("skills",e.currentTarget)}>
-          <img src={asset + "skills-note.webp"} alt="" draggable={false} />
-        </button>
         {propTargets.map(target => <button type="button" key={target.label}
           className={"desk-object prop-target prop-" + target.panel} aria-label={target.label}
           title={target.label} aria-haspopup="dialog" style={propStyle(target)}

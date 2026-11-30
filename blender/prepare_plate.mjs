@@ -12,29 +12,6 @@ const clean = Buffer.from(original);
 const index = (x, y) => (y * info.width + x) * 3;
 const soft = (n) => Math.max(0, Math.min(1, n));
 
-// Warm the scene through the glass, keeping the branches, distant lit windows
-// and raindrops from the study. Use the original blue cast to isolate the view.
-for (let y = 0; y < 588; y++) {
-  for (let x = 0; x < 160; x++) {
-    const out = index(x, y);
-    const [r, g, b] = original.subarray(out, out + 3);
-    const pane = soft((151 - .041 * y - x) / 7) * soft((588 - y) / 18);
-    const blue = soft((b - r - 7) / 18) * soft((b - g - 11) / 21);
-    const glass = pane * blue;
-    const sky = soft((.25 * r + .43 * g + .32 * b - 23) / 104);
-    const horizon = Math.exp(-(((y - 299) / 168) ** 2));
-    const distance = Math.hypot(x - 50, y - 294);
-    const haze = Math.exp(-((distance / 58) ** 2));
-    const sun = soft((24 - distance) / 3) * soft((sky - .22) / .29);
-    const cloudY = y - .14 * x - 7 * Math.sin(x / 28);
-    const clouds = Math.exp(-(((cloudY - 92) / 7) ** 2))
-      + .63 * Math.exp(-(((cloudY - 119) / 5) ** 2));
-    const glow = glass * sky;
-    clean[out] = Math.min(255, r + glass * 12 + glow * (106 + 70 * horizon + 80 * haze + 28 * clouds) + glass * 108 * sun);
-    clean[out + 1] = Math.min(255, g + glow * (16 + 37 * horizon + 74 * haze + 25 * clouds) + glass * 122 * sun);
-    clean[out + 2] = Math.min(255, b * (1 - glass * (.35 + .24 * horizon)) + glow * 19 * clouds + glass * 65 * sun);
-  }
-}
 // Restore the wall exposed by the narrower monitor. Extend the adjacent
 // plaster across the old bezel, with the rest covered by the new display.
 for (let y = 220; y < 656; y++) {
@@ -220,5 +197,12 @@ for (let y = 0; y < info.height; y++) {
     clean[out + 2] = Math.min(255, b + (light + 1 - b) * strength + fill);
   }
 }
-await sharp(clean, { raw: info }).png().toFile(texture("room-projection.png"));
+// Place the feathered night view and photographed hardware at their camera coordinates.
+const [nightWindow, tower] = await Promise.all([
+  sharp(texture("night-window.webp")).resize(223).toBuffer(),
+  sharp(texture("tower-interior.webp")).resize(195).toBuffer(),
+]);
+await sharp(clean, { raw: info })
+  .composite([{ input: nightWindow, left: 0, top: 0 }, { input: tower, left: 1477, top: 254 }])
+  .png().toFile(texture("room-projection.png"));
 

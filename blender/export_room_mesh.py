@@ -9,7 +9,7 @@ from desk_finishes import select_cycles_device
 from reference_visibility import extend_hidden_surfaces
 
 root = Path(__file__).resolve().parent.parent
-excluded = {"Mouse and hand · interactive", "Skills note · interactive"}
+excluded = {"Mouse and hand · interactive"}
 scene = bpy.context.scene
 web = root / "public" / "scene" / "first-person"
 for group in scene.collection.children:

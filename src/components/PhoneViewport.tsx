@@ -1,9 +1,12 @@
-import { portfolioApps, type Panel } from "@/data/content";
+import { Ellipsis, House } from "lucide-react";
+import { panelTitles, type Panel } from "@/data/content";
 import "./phone.css";
 
 type Props = {
   onSelect: (panel: Panel, trigger: HTMLElement) => void;
 };
+
+const phoneApps = ["home", "projects", "skills", "contact", "photos", "resume", "more"] as const;
 
 export default function PhoneViewport({ onSelect }: Props) {
   return (
@@ -16,13 +19,15 @@ export default function PhoneViewport({ onSelect }: Props) {
             <h1 id="phone-title">Andrew Liu</h1>
           </header>
           <nav className="phone-apps" aria-label="Portfolio apps">
-            {portfolioApps.map(({ panel, label }) => (
+            {phoneApps.map((panel) => (
               <button type="button" key={panel} aria-haspopup="dialog"
                 onClick={event => onSelect(panel, event.currentTarget)}>
-                <span className="phone-app-icon" data-app={panel} aria-hidden="true" style={{
-                  backgroundImage: `url(/scene/desktop/${panel}.png)`,
-                }} />
-                <span>{label}</span>
+                <span className="phone-app-icon" aria-hidden="true">
+                  {panel === "home" ? <House /> : panel === "more" ? <Ellipsis /> : (
+                    <img src={`/scene/desktop/${panel}.png`} alt="" draggable={false} />
+                  )}
+                </span>
+                <span>{panel === "photos" ? "Photos" : panelTitles[panel]}</span>
               </button>
             ))}
           </nav>

@@ -21,17 +21,20 @@ function initialAnimation() { return false; }
 export default function RoomExperience() {
   const animateDesk = useSyncExternalStore(subscribeToLayout, isDesktopLayout, initialAnimation);
   const trigger = useRef<HTMLElement>(null);
-  const [panel, setPanel] = useState<Panel | null>(null);
+  const [launch, setLaunch] = useState<{ panel: Panel; monitor: HTMLElement | null; fromPhone: boolean } | null>(null);
   const [photoIndex, setPhotoIndex] = useState(0);
-  const openPanel = useCallback((name: Panel, element: HTMLElement) => {
+  const openPanel = useCallback((panel: Panel, element: HTMLElement, monitor: HTMLElement | null = null, fromPhone = false) => {
     trigger.current = element;
     setPhotoIndex(0);
-    setPanel(name);
+    setLaunch({ panel, monitor, fromPhone });
   }, []);
+  const openPhonePanel = useCallback((panel: Panel, element: HTMLElement) => openPanel(panel, element, null, true), [openPanel]);
   return <>
     <DeskViewport onSelect={openPanel} animate={animateDesk} />
-    <PhoneViewport onSelect={openPanel} />
-    <PortfolioDialog panel={panel} trigger={trigger} photoIndex={photoIndex} setPhotoIndex={setPhotoIndex}
-      onClose={() => { setPanel(null); trigger.current?.focus({ preventScroll: true }); }} />
+    <PhoneViewport onSelect={openPhonePanel} />
+    <PortfolioDialog panel={launch?.panel ?? null} monitor={launch?.monitor ?? null} fromPhone={launch?.fromPhone ?? false} trigger={trigger}
+      photoIndex={photoIndex} setPhotoIndex={setPhotoIndex}
+      onNavigate={(panel) => setLaunch((current) => current && { ...current, panel })}
+      onClose={() => { setLaunch(null); trigger.current?.focus({ preventScroll: true }); }} />
   </>;
 }

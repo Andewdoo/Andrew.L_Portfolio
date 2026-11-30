@@ -1,6 +1,6 @@
 # Andrew Liu’s desk
 
-This portfolio opens at a seated, first-person view of Andrew’s desk. Select an app on the monitor, the taped skills note, the instant camera, or the paper résumé. In portrait and compact landscape layouts, the six portfolio apps open from the iPhone. Each section supports keyboard navigation, and closing it returns focus to its launcher.
+This portfolio opens at a seated, first-person view of Andrew’s desk, with Andrew’s introduction on the monitor. The monitor sidebar opens Projects, Skills, Contact, and More. The instant camera and paper résumé also open from the desk. In portrait and compact landscape layouts, the portfolio apps open from the iPhone. Each section supports keyboard navigation, and closing it returns focus to its launcher.
 
 ## Run
 
@@ -22,7 +22,7 @@ node blender/export_web.mjs
 
 This regenerates the .blend file. Save manual modeling changes in a separate copy before rebuilding. Both hand poses and the mouse use the original grip meshes and painted finishes in `blender/mouse_rig.py`. The keyboard is in `blender/keyboard.py`. The web assets are in `public/scene/first-person`.
 
-Run `node blender/desktop_wallpaper.mjs` to regenerate the monitor’s sunset wallpaper and `node blender/desktop_sprites.mjs` to regenerate the launcher artwork.
+Run `node blender/desktop_wallpaper.mjs` to regenerate the iPhone launcher wallpaper and `node blender/desktop_sprites.mjs` to regenerate the illustrated app icons. The monitor backdrop is styled in `src/components/monitor.css`.
 
 ## Edit portfolio content
 

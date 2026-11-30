@@ -1,159 +1,191 @@
-.monitor-desktop {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  container-type: inline-size;
-  isolation: isolate;
-  color: #f9dfed;
-  font: 500 1rem/1.15 "Courier New", monospace;
-  background: #303b46 url("/scene/desktop/dusk.webp") center / cover no-repeat;
-  user-select: none;
-  -webkit-user-select: none;
+.portfolio-theme {
+  --bg: #f6ede4;
+  --surface: #fbf4ed;
+  --ink: #35271e;
+  --muted: #58483c;
+  --accent: #874b34;
+  --accent-soft: #efe1d3;
+  --line: #d9c9ba;
+  --control-bg: #514033;
+  --control-hover: #674f3e;
+  --control-selected: #493629;
+  --control-edge: #a28873;
+  --control-ink: #fff6ed;
+  --portfolio-clay: #a16349;
+  --portfolio-tile: #eaded2;
+  --portfolio-tile-hover: #dfcfc0;
+  --portfolio-background: radial-gradient(ellipse at 58% 36%, #fbf4ec 0, var(--bg) 72%, #efe1d3 125%);
+  color: var(--ink);
+  background: var(--portfolio-background);
+  font-family: var(--sans);
 }
 
-.monitor-desktop p, .monitor-desktop h2 { margin: 0; }
-.monitor-desktop button {
-  display: grid;
-  place-items: center;
-  padding: 0;
+.portfolio-landscape {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 18%;
+  pointer-events: none;
+}
+
+.portfolio-landscape::before, .portfolio-landscape::after, .portfolio-landscape span {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.portfolio-landscape::before {
+  background: linear-gradient(91deg, #d8c7b7, #edddd0 48%, #e5d4c5);
+  clip-path: polygon(0 56%, 2% 53%, 4.5% 46%, 5.7% 44%, 8.5% 51%, 11% 59%, 14% 55%, 17.2% 45%, 20% 51%, 23% 56%, 27% 57%, 32% 54%, 37% 58%, 43% 60%, 49% 50%, 50% 50%, 53% 42%, 54% 41%, 58% 50%, 60% 55%, 62.5% 49%, 65% 55%, 68% 61%, 73% 57%, 83% 55%, 90% 57%, 94% 49%, 97.7% 36%, 98.5% 36%, 100% 39%, 100% 100%, 0 100%);
+}
+
+.portfolio-landscape::after {
+  background: linear-gradient(98deg, #bcaea0, #c4b4a5 47%, #b6a597);
+  clip-path: polygon(0 99%, 5% 89%, 9% 79%, 14% 67%, 18% 63%, 23% 51%, 26.5% 43%, 28.5% 43%, 31% 37%, 33% 30%, 36% 23%, 38% 30%, 41% 41%, 43.5% 41%, 47% 51%, 51.5% 62%, 55.5% 69%, 58% 70%, 63% 78%, 68.5% 87%, 73% 96%, 78% 88%, 83% 80%, 87% 72%, 91% 61%, 94% 62%, 97% 60%, 100% 65%, 100% 100%, 0 100%);
+}
+
+.portfolio-landscape span {
+  background: linear-gradient(99deg, #d1bfae, #e2d3c5 51%, #d3c1b1);
+  clip-path: polygon(0 64%, 3% 67%, 8% 65%, 12% 59%, 17% 60%, 24% 68%, 30% 74%, 37% 69%, 44% 65%, 50% 68%, 55% 71%, 59% 69%, 65% 57%, 67% 56%, 70% 49%, 72% 41%, 74% 40%, 75.7% 32%, 77% 32%, 79% 29%, 81.5% 20%, 83% 22%, 85% 29%, 89% 42%, 92% 47%, 94% 54%, 97% 61%, 100% 68%, 100% 100%, 0 100%);
+}
+
+.portfolio-navigation { display: grid; align-content: start; }
+.portfolio-navigation button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .31em;
   border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
+  border-radius: .72em;
+  padding: .32em .1em;
+  background: var(--portfolio-tile);
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.1;
   touch-action: manipulation;
 }
-.monitor-desktop button:focus-visible { outline: 2px solid #ffdfaa; outline-offset: 1px; }
-.monitor-sprite, .monitor-welcome img {
+.portfolio-navigation button svg { width: 1.75em; height: 1.75em; stroke-width: 2.15; }
+.portfolio-navigation button:hover { background: var(--portfolio-tile-hover); }
+.portfolio-navigation button[aria-current="page"] { background: var(--control-bg); color: var(--control-ink); }
+.portfolio-navigation button[aria-current="page"]:hover { background: var(--control-hover); }
+.portfolio-navigation button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.portfolio-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.7em;
+  margin: 0;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: .38em;
+  line-height: 1.2;
+  text-align: center;
+  text-indent: .38em;
+  text-transform: uppercase;
+}
+.portfolio-eyebrow::before, .portfolio-eyebrow::after {
+  width: 3.6em;
+  height: max(1px, .15em);
+  border-radius: 1em;
+  background: var(--line);
+  content: "";
+}
+
+.portfolio-home { min-width: 0; }
+.portfolio-home-hero {
+  display: grid;
+  grid-template-columns: var(--portrait-size) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--home-gap);
+  margin-top: var(--hero-spacing);
+}
+.portfolio-home-portrait {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
+  height: auto;
+  aspect-ratio: 1 / 1.025;
+  border-radius: 10.5%;
+  object-fit: cover;
 }
-.monitor-shortcuts {
-  position: absolute;
-  left: 2%;
-  top: 3.6%;
-  width: 9.4%;
-  height: 59.7%;
-  display: grid;
-  grid-template-rows: repeat(3, 1fr);
-  row-gap: 8%;
+.portfolio-home-copy { min-width: 0; }
+.portfolio-home-copy :is(h1, h2) {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--home-heading-size);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.08;
 }
-.monitor-shortcuts button {
-  grid-template-rows: 52% 1fr;
-  gap: 4%;
-  font-family: system-ui, sans-serif;
-  font-size: 1.45cqw;
-  line-height: 1;
-  text-shadow: 0 1px 2px #191630;
+.portfolio-home-copy :is(h1, h2)::after {
+  display: block;
+  width: 1.26em;
+  height: .095em;
+  margin: .41em 0 .52em;
+  border-radius: 1em;
+  background: var(--portfolio-clay);
+  content: "";
 }
-.monitor-shortcuts img {
-  width: 49%;
-  align-self: end;
-  filter: drop-shadow(0 0 .49cqw #ffdcaf8c);
+.portfolio-home-intro {
+  max-width: 33em;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--home-intro-size);
+  letter-spacing: .015em;
+  line-height: 1.44;
 }
-.monitor-shortcuts span { align-self: start; padding-top: 4%; }
-.monitor-shortcuts button:hover, .monitor-shortcuts button:focus-visible { background: #d1b0db20; }
-.monitor-shortcuts button:is(:hover, :focus-visible) img {
-  filter: brightness(1.13) sepia(.25) drop-shadow(0 0 .65cqw #ffdb75cb);
+.portfolio-home .portfolio-home-facts {
+  display: flex;
+  align-items: center;
+  margin: var(--facts-spacing) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--facts-size);
+  font-weight: 620;
+  line-height: 1.24;
 }
-.monitor-shortcuts button:is(:hover, :focus-visible) { color: #ffe2a2; }
-.monitor-shortcuts button:first-child img { width: 46%; }
-.monitor-shortcuts button:last-child img { image-rendering: pixelated; width: 45%; }
+.portfolio-home-facts li {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  padding-inline: 1.3em;
+}
+.portfolio-home-facts li + li { border-left: 1px solid var(--line); }
+.portfolio-home-facts li:first-child { padding-left: 0; white-space: nowrap; }
+.portfolio-home-facts li:last-child { padding-right: 0; }
+.portfolio-home-facts li + li span { max-width: 8em; }
+.portfolio-home .portfolio-home-facts svg { flex: 0 0 auto; width: 1.72em; height: 1.72em; color: currentColor; stroke-width: 2.35; }
 
-.monitor-launcher {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.monitor-kicker, .monitor-controller, .monitor-welcome, .monitor-prompt, .monitor-apps {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-}
-.monitor-kicker {
-  top: 14.9%;
-  color: #e1cde3;
-  font-size: 1.36cqw;
-  line-height: 1;
-  letter-spacing: .37em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.monitor-kicker, .monitor-prompt { text-shadow: 0 1px 3px #49304a; }
-.monitor-controller { top: 23.6%; width: 6.05%; height: 8%; }
-.monitor-welcome { top: 34.8%; width: 33.15%; height: 8.8%; }
-.monitor-prompt {
-  top: 47.5%;
-  color: #dbc4df;
-  font-size: 1.54cqw;
-  line-height: 1;
-  letter-spacing: .12em;
-  white-space: nowrap;
-}
-.monitor-apps {
-  top: 59.4%;
-  width: 60.4%;
-  height: 22.2%;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6.6%;
-  pointer-events: auto;
-}
-.monitor-apps button {
+.monitor-desktop {
+  --screen-unit: min(1cqw, 1.92cqh);
+  --portrait-size: min(29.4cqw, 53.6cqh);
+  --home-gap: 4.3cqw;
+  --hero-spacing: 7.1cqh;
+  --home-heading-size: calc(var(--screen-unit) * 5.2);
+  --home-intro-size: max(8px, calc(var(--screen-unit) * 1.76));
+  --facts-size: max(7px, calc(var(--screen-unit) * 1.29));
+  --facts-spacing: 6.4cqh;
   position: relative;
   isolation: isolate;
-  grid-template-rows: 56% 1fr;
-  gap: 2%;
-  color: #f6dfee;
-  white-space: nowrap;
-  --tile-edge: #c5bec0;
-  filter: drop-shadow(0 0 .56cqw #ffdcaf73);
-  --cut: .91cqw;
-  --corners: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  display: grid;
+  grid-template-columns: 9.7cqw minmax(0, 1fr);
+  align-items: start;
+  column-gap: 5.1cqw;
+  width: 100%;
+  height: 100%;
+  padding: 0 4cqw 0 2.3cqw;
+  overflow: hidden;
+  font-size: max(7px, calc(var(--screen-unit) * 1.36));
+  line-height: 1.3;
 }
-.monitor-tile, .monitor-tile::before, .monitor-tile::after {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+
+.monitor-glass { container-type: size; }
+.monitor-desktop .portfolio-navigation {
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 2.6cqh;
+  block-size: 70.5cqh;
+  margin-top: 12.4cqh;
 }
-.monitor-tile { z-index: -1; }
-.monitor-tile::before, .monitor-tile::after { content: ""; clip-path: var(--corners); }
-.monitor-tile::before { background: var(--tile-edge); }
-.monitor-tile::after { inset: max(1px, .24cqw); background: linear-gradient(145deg,#373e46,#494745); }
-.monitor-apps button img { align-self: end; width: 39%; height: 66%; }
-.monitor-app-name {
-  align-self: start;
-  padding-top: .6cqw;
-  font-size: 1.66cqw;
-  font-weight: 600;
-  letter-spacing: -.025em;
-  text-shadow: 0 1px 1px #523b58;
-}
-.monitor-apps button:is(:hover,:focus-visible) {
-  --tile-edge: #ffe099;
-  color: #ffedc2;
-  filter: drop-shadow(0 0 .65cqw #ffd46cc2);
-}
-.monitor-apps button:is(:hover,:focus-visible) img { filter: brightness(1.12) sepia(.22); }
-.monitor-apps button:focus-visible { outline-offset: .36cqw; }
-.monitor-apps button:is(:hover,:focus-visible)::after {
-  content: "";
-  position: absolute;
-  width: 28%;
-  height: 34%;
-  right: -19%;
-  top: -28%;
-  pointer-events: none;
-  background:
-    linear-gradient(101deg,transparent 35%,#f7cba9 42% 56%,transparent 65%) left top / 24% 54% no-repeat,
-    linear-gradient(132deg,transparent 39%,#f7cba9 43% 52%,transparent 57%) 52% 37% / 49% 49% no-repeat,
-    linear-gradient(162deg,transparent 31%,#f7cba9 40% 57%,transparent 65%) right bottom / 45% 22% no-repeat;
-}
-.monitor-apps .monitor-extra-app { display: none; }
+.monitor-desktop .portfolio-home { padding-top: 9.4cqh; }

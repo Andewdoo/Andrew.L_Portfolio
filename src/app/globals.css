@@ -1,12 +1,19 @@
 :root {
-  --desk-height: min(100svh, calc(100vw * 941 / 1672));
-  color-scheme: dark;
-  --bg: #151116;
-  --surface: #211923;
-  --ink: #fff3e6;
-  --muted: #c8b7bd;
-  --accent: #ffd096;
-  --line: #ffffff24;
+  --desk-width: 100vw;
+  --desk-height: min(calc(var(--desk-width) * 941 / 1672), 108svh);
+  color-scheme: light;
+  --bg: #e9ebe5;
+  --surface: #f2f2ed;
+  --ink: #263431;
+  --muted: #52605b;
+  --accent: #34594d;
+  --accent-soft: #e4ebe5;
+  --line: #bdc6be;
+  --control-bg: #41423f;
+  --control-hover: #535550;
+  --control-selected: #2d302b;
+  --control-edge: #6b6e66;
+  --control-ink: #f8f7f0;
   --serif: Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -16,7 +23,7 @@
 body {
   margin: 0;
   min-width: 280px;
-  background: radial-gradient(ellipse at 49% 7%, #2c1b25 0, var(--bg) 65%);
+  background: var(--bg);
   color: var(--ink);
   font: 1rem/1.55 var(--sans);
 }
@@ -26,7 +33,7 @@ body:has(dialog[open]) { overflow: hidden; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; cursor: pointer; }
 a { color: inherit; }
-button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offset: 4px; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .desk-viewport {
   position: relative;
@@ -45,11 +52,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   --travel-x: 0;
   --travel-y: 0;
   --pressed: 0;
-  --look-x: 0;
   --look-y: 0;
   position: relative;
-  /* Keep the whole camera gate visible, including the shelf and wrists. */
-  width: 100%;
+  /* Size the room and its interactive layers together. Limit cropping on ultrawide screens. */
+  width: var(--desk-width);
   height: var(--desk-height);
   flex: none;
   grid-area: 1 / 1;
@@ -57,11 +63,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
 }
 @media (prefers-reduced-motion: no-preference) and (any-pointer: fine) {
   .desk-frame {
-    /* Keep the image edges covered through the full range of the pan. */
-    transform: translate3d(calc(var(--look-x) * -.62%), calc(var(--look-y) * -.52%), 0) scale(1.016);
+    /* Pan within the portion of the room that extends beyond the viewport. */
+    --pan-y: clamp(0px, calc((var(--desk-height) - 100svh) / 2), .52%);
+    transform: translate3d(0, calc(-1 * var(--look-y) * var(--pan-y)), 0);
   }
 }
-.room-render, .mouse-rig, .skills-note img, .mouse-hand {
+.room-render, .mouse-rig, .mouse-hand {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -112,13 +119,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   --prop-glow-color: 255 215 113;
   --prop-warmth: .22;
 }
-.skills-note {
-  left: calc(1038 / 1672 * 100%);
-  top: calc(280 / 941 * 100%);
-  width: calc(189 / 1672 * 100%);
-  height: calc(152 / 941 * 100%);
-}
-.skills-note img, .prop-target::after {
+.desk-object:focus-visible { outline-color: #ffdfac; }
+.prop-target::after {
   filter: brightness(calc(1 + .16 * var(--prop-glow))) sepia(var(--prop-warmth));
   transition: filter .18s ease;
 }
@@ -156,13 +158,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   height: auto;
   padding: 2px;
   border-radius: 4px;
-  background: #211923dc;
-  color: var(--ink);
+  background: #272a27e0;
+  color: #fff;
   pointer-events: none;
 }
-.prop-target:is(:hover, :focus-visible) .shelf-button-icon { color: var(--accent); }
+.prop-target:is(:hover, :focus-visible) .shelf-button-icon { color: #ffdfac; }
 @media (prefers-reduced-motion: reduce) {
-  .desk-object, .skills-note img, .prop-target::after { transition: none; }
+  .desk-object, .prop-target::after { transition: none; }
 }
 .mouse-foreground {
   position: absolute;
@@ -189,10 +191,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   min-height: 42px;
   align-items: center;
   gap: .45rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-edge);
   border-radius: 5px;
   padding: .45rem .8rem;
-  background: #ffffff08;
+  background: var(--control-bg);
+  color: var(--control-ink);
   text-decoration: none;
 }
 
@@ -203,25 +206,25 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   margin: auto;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 2px solid #a892ad;
+  border: 2px solid var(--line);
   border-radius: 7px;
   padding: 0;
-  background: #262438;
+  background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 24px 90px #080509b8;
+  box-shadow: 0 24px 90px #171f1a66;
 }
 .portfolio-dialog[open] { animation: panel-appear .18s ease-out both; }
-.portfolio-dialog::backdrop { background: #100b145c; }
+.portfolio-dialog::backdrop { background: #161e1b5c; }
 @media (min-width: 950px) and (min-height: 580px) and (orientation: landscape) {
   .portfolio-dialog {
     position: fixed;
-    inset: calc((100svh - var(--desk-height)) / 2 + var(--desk-height) * .267) auto auto 50.5%;
+    inset: calc((100svh - var(--desk-height)) / 2 + var(--desk-height) * .267) auto auto calc(50% + var(--desk-width) * .0054);
     translate: -50% 0;
     margin: 0;
-    width: calc(var(--desk-height) * .85);
+    width: calc(var(--desk-width) * 760 / 1672);
     height: calc(var(--desk-height) * .387);
-    box-shadow: 0 3px 13px #100c2490;
-    scrollbar-color: #9b82a1 #292339;
+    box-shadow: 0 3px 13px #17201b60;
+    scrollbar-color: #9ba8a2 var(--bg);
   }
 }
 @keyframes panel-appear { from { opacity: 0; transform: translateY(7px); } }
@@ -236,11 +239,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   gap: 1rem;
   border-bottom: 1px solid var(--line);
   padding: 1rem clamp(1.1rem, 4vw, 1.85rem);
-  background: #373047;
+  background: var(--surface);
 }
 .panel-heading h2 {
   margin: 0;
-  color: #fff1df;
+  color: var(--ink);
   font: 600 clamp(1.1rem, 2vw, 1.65rem)/1.1 "Courier New",monospace;
   letter-spacing: -.035em;
 }
@@ -252,32 +255,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   height: 44px;
   flex-shrink: 0;
   place-items: center;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-edge);
   border-radius: 8px;
-  background: #ffffff08;
-  color: var(--ink);
+  background: var(--control-bg);
+  color: var(--control-ink);
 }
-.icon-button:hover { border-color: #ffd09685; background: #ffd09617; }
+.icon-button:hover, .panel-links a:hover { background: var(--control-hover); }
 .panel h3 { margin: 0 0 .38rem; line-height: 1.2; }
 .panel p { margin: 0; color: var(--muted); }
 .panel p + p { margin-top: .7rem; }
-.about-copy { max-width: 62ch; }
-
-.project-grid, .skill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.project-card, .skill-group { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #ffffff06; }
-.project-image {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border-bottom: 1px solid var(--line);
-  background: #171319;
-}
-.project-image img { object-fit: contain; }
-.project-copy, .skill-group { padding: 1rem; }
-.project-copy h3 { font: 400 1.65rem/1.2 var(--serif); }
-.project-card-link { display: block; height: 100%; text-decoration: none; }
-.project-card-link h3 { color: var(--accent); text-decoration: underline; text-underline-offset: .16em; }
-.project-card-link:hover, .project-card-link:focus-visible { background: #ffd09612; }
-.project-card-link:focus-visible { outline-offset: -4px; }
+.skill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.skill-group { padding: 1rem; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 
 .project-page {
   display: grid;
@@ -298,42 +286,27 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
 
 .tag-list { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 0; padding: 0; list-style: none; }
 .tag-list li {
-  border: 1px solid #d4afdc33;
+  border: 1px solid var(--line);
   border-radius: 6px;
   padding: .25rem .52rem;
-  background: #ae80bd14;
-  color: #ecdbec;
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: .875rem;
 }
 .panel-links { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
-.panel-links a:first-child { border-color: #e8ad7d76; color: var(--accent); }
-.contact-list { display: grid; gap: .55rem; font-style: normal; }
-.contact-list a {
-  display: flex;
-  min-height: 54px;
-  align-items: center;
-  gap: .75rem;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: .75rem;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.contact-list a:hover { background: #ffd09612; }
-.contact-list svg { flex-shrink: 0; color: var(--accent); }
 .photo-panel figure { margin: 0; }
 .photo-image {
   position: relative;
   height: min(49vh, 420px);
   overflow: hidden;
   border-radius: 9px;
-  background: #171319;
+  background: var(--bg);
 }
 .photo-image img { object-fit: contain; }
 .photo-panel figcaption { margin-top: .85rem; }
 .photo-actions { display: flex; align-items: center; justify-content: flex-end; gap: .7rem; margin-top: .75rem; color: var(--muted); }
 
-.portfolio-dialog:is(.portfolio-dialog--resume, .portfolio-dialog--camera) {
+.portfolio-dialog:is(.portfolio-dialog--resume, .portfolio-dialog--camera, .portfolio-dialog--monitor, .portfolio-dialog--screen) {
   --entry-x: 50vw;
   --entry-y: 50vh;
   --entry-width: 0px;
@@ -353,7 +326,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
 .portfolio-dialog--resume {
   --line: #dadce0;
   --ink: #202124;
-  --accent: #252c3a;
   color-scheme: light;
   background: #e5e3df;
   scrollbar-color: auto;
@@ -378,7 +350,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   grid-template-columns: 1fr auto auto;
   gap: .55rem;
   padding: .6rem clamp(.7rem, 3vw, 2rem);
-  background: #fff;
+  background: var(--surface);
 }
 .portfolio-dialog--resume .panel-heading h2 {
   color: inherit;
@@ -388,13 +360,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
 .portfolio-dialog--resume .panel-links { margin: 0; }
 .portfolio-dialog--resume .panel-links a {
   min-height: 44px;
-  border-color: var(--line);
-  color: var(--accent);
   font-size: .875rem;
-}
-.portfolio-dialog--resume :is(.icon-button, .panel-links a):hover {
-  border-color: #a8aeb9;
-  background: #f3f4f6;
 }
 .portfolio-dialog--resume :is(a, button):focus-visible { outline-color: #315c9f; }
 .portfolio-dialog--resume .panel-body { padding: clamp(.8rem, 3vw, 2.25rem); }
@@ -406,6 +372,29 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   box-shadow: 0 2px 5px #352d251a, 0 14px 32px #352d251c;
 }
 .resume-preview { display: block; width: 100%; height: auto; }
+
+.portfolio-dialog--monitor {
+  --page-gutter: clamp(1rem, 4vw, 3rem);
+  transform-origin: top left;
+}
+.portfolio-dialog--monitor[open] { animation: monitor-expand .52s cubic-bezier(.22,.8,.24,1) both; }
+.portfolio-dialog--monitor::backdrop { background: transparent; }
+.portfolio-dialog--monitor :is(.panel-heading, .panel-body) {
+  padding-inline: max(var(--page-gutter), calc((100% - 76rem) / 2 + var(--page-gutter)));
+}
+.portfolio-dialog--monitor .photo-panel { max-width: 58rem; }
+.portfolio-dialog--monitor .photo-image { height: min(62dvh, 640px); }
+
+@keyframes monitor-expand {
+  from {
+    transform: translate(var(--entry-x), var(--entry-y)) scale(var(--entry-scale-x), var(--entry-scale-y));
+    clip-path: polygon(1.13% 0, 98.74% 0, 100% 100%, 0 100%);
+  }
+  to {
+    transform: none;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
 
 .portfolio-dialog--camera { --camera-motion-duration: 1.2s; background: transparent; }
 .portfolio-dialog--camera[open] { animation: none; }
@@ -544,9 +533,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
 .camera-lens-glass {
   inset: 25%;
   background:
-    radial-gradient(circle at 38% 34%, #e2e6ff 0, #8786c0 4%, #414671 10%, transparent 23%),
+    radial-gradient(circle at 38% 34%, #e5f0f3 0, #829ba5 4%, #405761 10%, transparent 23%),
     radial-gradient(circle at 66% 66%, #486674, transparent 24%),
-    radial-gradient(circle, #191d30, #111218 65%, #060609 78%);
+    radial-gradient(circle, #18232a, #111619 65%, #060909 78%);
   transform: translateZ(calc(var(--lens-extension) - 5px));
 }
 
@@ -646,6 +635,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   border-color: #573d38;
   border-radius: 50%;
   background: linear-gradient(#464140, #252222);
+  color: #fff4eb;
   box-shadow: inset 0 1px 1px #fff2, 0 2px 3px #40272470;
 }
 .camera-heading .icon-button:hover { background: #50413d; }
@@ -693,9 +683,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
   border-color: #615250;
   border-radius: 50%;
   background: linear-gradient(#514744, #282222);
+  color: #fff4eb;
   box-shadow: inset 0 1px 1px #ffffff21, 0 3px 5px #150d0ca8;
 }
 .camera-controls .icon-button:hover { border-color: #dcb49f; background: #5a4742; }
+.camera-controls .icon-button:focus-visible { outline-color: #ffdfac; }
 
 @media (orientation: portrait) {
   .camera-layout { grid-template-columns: minmax(0, 1fr); }
@@ -709,7 +701,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffdfac; outline-offs
 }
 
 @media (max-width: 650px) {
-  .project-grid, .skill-grid { grid-template-columns: 1fr; }
+  .skill-grid { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

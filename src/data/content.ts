@@ -8,36 +8,39 @@ export const owner = {
   resume: "/Andrew-Liu-Resume.pdf",
 };
 
+export const about = {
+  location: "Markham, ON",
+  program: "Computer Engineering",
+  school: "McMaster Engineering",
+  intro: "Computer Engineering student at McMaster University, passionate about building AI systems, full-stack apps, and interactive experiences.",
+};
+
 export const panelTitles = {
-  about: "About me",
+  home: "Home",
   projects: "Projects",
   skills: "Skills",
   resume: "Resume",
   contact: "Contact",
+  more: "More",
   photos: "Off the desk",
   camera: "Camera roll",
 };
 
 export type Panel = keyof typeof panelTitles;
 
-export const portfolioApps = [
-  { panel: "about", label: "About Me" },
-  { panel: "projects", label: "Projects" },
-  { panel: "skills", label: "Skills" },
-  { panel: "contact", label: "Contact" },
-  { panel: "photos", label: "Photos" },
-  { panel: "resume", label: "Resume" },
-] as const;
-
 export const pitwallProject = {
   title: "Pitwall",
   summary: "Coming soon.",
   href: "/projects/pitwall",
+  category: "In progress",
+  art: "pitwall",
 } as const;
 
 export const projects = [
   {
     title: "Devlify",
+    category: "AI / ML",
+    art: "tutor",
     summary: "An AI learning workspace with subject-specific tutors, file analysis, and saved conversations.",
     contribution: "I built the tutoring interface and a FastAPI backend that saves each learner’s chat history.",
     stack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL"],
@@ -48,6 +51,9 @@ export const projects = [
   },
   {
     title: "Elara.ai",
+    featured: true,
+    category: "AI / ML",
+    art: "evidence",
     summary: "A claim verification workspace that turns retrieved evidence into a report with traceable citations.",
     contribution: "I designed the verification pipeline to preserve sources, flag insufficient evidence, and audit citations.",
     stack: ["Next.js", "FastAPI", "pgvector", "Celery", "Redis"],
@@ -68,6 +74,13 @@ export const skillGroups = [
   { title: "Tooling", items: ["Git", "GitHub", "Sentry", "Pytest", "Ruff"] },
 ];
 
+export const skiPhoto = {
+  title: "Sunset on the slopes",
+  caption: "The last light of the day on a ski slope.",
+  alt: "Skiers and snowboarders on a snowy slope at sunset",
+  image: "/images/offline-01-02.webp",
+};
+
 export const photos = [
   {
     title: "Toronto, from the water",
@@ -75,12 +88,7 @@ export const photos = [
     alt: "Toronto skyline across the water from a canoe",
     image: "/images/offline-toronto-canoe.webp",
   },
-  {
-    title: "Sunset on the slopes",
-    caption: "The last light of the day on a ski slope.",
-    alt: "Skiers and snowboarders on a snowy slope at sunset",
-    image: "/images/offline-01-02.webp",
-  },
+  skiPhoto,
   {
     title: "A night in Chongqing",
     caption: "The city’s skyline lit up after dark.",

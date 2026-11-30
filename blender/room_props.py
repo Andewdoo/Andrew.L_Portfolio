@@ -121,7 +121,7 @@ def build(b):
     prior = inventory()
     b.box("Evening plaster wall", (151, -65, 1820, 760), 3.98, .12)
     # Window recess and exterior skyline, seen at the left of the camera.
-    plate("Blue hour beyond window", [(-50,-70),(204,-70),(166,636),(-50,720)], 4.16, .05)
+    plate("Night beyond window", [(-50,-70),(204,-70),(166,636),(-50,720)], 4.16, .05)
     for i in range(12):
         x = -18 + i*16
         y = rng.randint(351, 505)

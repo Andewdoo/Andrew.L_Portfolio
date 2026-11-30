@@ -1,4 +1,4 @@
-"""Build the editable first-person desk and its three registered web render passes."""
+"""Build the editable first-person desk and its registered web render passes."""
 import math
 import os
 import sys
@@ -209,19 +209,6 @@ b.group = collection("Resting left hand")
 hand_finish = mouse_rig.materials(bpy.data.images["desk-study.png"])
 mouse_rig.build(b, hand_finish, keyboard=True)
 
-b.group = note = collection("Skills note · interactive")
-note_shift = 35
-note_mat = projected_material("Skills note · reference finish", "desk-study.png", offset_x=note_shift)
-b.material = note_mat
-for name,outline,d in [
-    ("Golden paper",[(1122,290),(1259,311),(1241,429),(1102,406)],2.653),
-    ("Masking tape",[(1169,283),(1231,294),(1223,324),(1162,313)],2.646),
-    ("Ink glint 1",[(1096,305),(1100,304),(1106,319),(1103,321)],2.653),
-    ("Ink glint 2",[(1082,318),(1084,315),(1098,326),(1096,329)],2.653),
-    ("Ink glint 3",[(1075,336),(1093,335),(1093,339),(1075,340)],2.653),
-]:
-    b.prism(name,[b.point(x-note_shift,y,d) for x,y in outline],Vector((0,.001,0)))
-
 b.group = hand = collection("Mouse and hand · interactive")
 mouse_rig.build(b, hand_finish)
 # Keep the resting grip together for direct posing in Blender.
@@ -235,7 +222,7 @@ for obj in list(hand.objects):
     obj.parent = rig
     obj.matrix_parent_inverse = rig.matrix_world.inverted()
 
-desk_finishes.finish_scene(scene, authoring, (room_mat, bezel_mat, note_mat))
+desk_finishes.finish_scene(scene, authoring, (room_mat, bezel_mat))
 for screen in bpy.data.screens:
     for area in screen.areas:
         if area.type == "VIEW_3D":
@@ -258,14 +245,11 @@ if not draft:
 
 render_dir = HERE.parent / "tmp" / "blender-desk"
 render_dir.mkdir(parents=True, exist_ok=True)
-for name, visible in [("room",None), ("mouse",hand), ("note",note)]:
+for name, visible in [("room",None), ("mouse",hand)]:
     for group in scene.collection.children:
-        group.hide_render = (group in [hand,note] if visible is None else group != visible) and group != authoring
+        group.hide_render = (group == hand if visible is None else group != visible) and group != authoring
     if name == "mouse":
         scene.cycles.samples = 16 if draft else 64
-    elif name == "note":
-        scene.cycles.samples = 8 if draft else 24
-        scene.cycles.use_denoising = False
     scene.render.filepath = str(render_dir / (name + ("-preview" if draft else "") + ".png"))
     bpy.ops.render.render(write_still=True)
 

@@ -24,8 +24,8 @@ def select_cycles_device(scene):
 # Following the swatch are roughness, metalness, and the camera-visible
 # physical fraction. Printed and illustrated details use the exact pigment.
 FINISHES = [
-    ("Plaster", ("plaster", "beyond the window"), "674b50", .85, 0, 0),
-    ("Blue hour", ("blue hour", "distant apartment"), "303354", .88, 0, 0),
+    ("Plaster", ("plaster",), "674b50", .85, 0, 0),
+    ("Night exterior", ("beyond window", "beyond the window", "distant apartment"), "272822", .88, 0, 0),
     ("Ceramic", ("stoneware mug", "cachepot"), "bf9c86", .25, .03, .009),
     ("Lens", ("visor", "optical glass", "lens mount"), "322b38", .16, .18, .006),
     ("Machined metal", ("hinge", "pivot", "wire paper clip", "anglepoise"), "53444e", .32, .45, .006),
@@ -107,7 +107,7 @@ def finish_scene(scene, lighting, projected_materials):
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (.88,.88,.88,1)
     world.node_tree.nodes["Background"].inputs["Strength"].default_value = .23
     for name, origin, target, watts, tint, size in [
-        ("Window · cool fill",(-1.65,1.05,.51),(-.2,2.4,-.5),115,(.81,.90,1),1.6),
+        ("Window · streetlight bounce",(-1.65,1.05,.51),(-.2,2.4,-.5),14,(1,.87,.72),1.6),
         ("Softbox · white bounce",(.86,.04,.71),(0,2.76,-.45),80,(.98,.98,1),1.9),
         ("Desk lamp · amber pool",(-.89,2.03,-.27),(-.59,1.75,-.7),19,(1,.62,.30),.19),
         ("Desk lamp · keyboard bounce",(-.64,1.21,-.34),(-.07,1.59,-.66),20,(1,.87,.72),.48),
