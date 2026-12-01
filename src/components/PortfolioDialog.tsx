@@ -13,7 +13,6 @@ const lensSides = Array.from({ length: 24 }, (_, index) => index);
 type Props = {
   panel: Panel | null;
   monitor: HTMLElement | null;
-  fromPhone: boolean;
   trigger: RefObject<HTMLElement | null>;
   photoIndex: number;
   setPhotoIndex: (index: number) => void;
@@ -29,20 +28,23 @@ function positionMonitorTransition(dialog: HTMLDialogElement, monitor: HTMLEleme
   dialog.style.setProperty("--entry-scale-y", String(height / dialog.offsetHeight));
 }
 
-export default function PortfolioDialog({ panel, monitor, fromPhone, trigger, photoIndex, setPhotoIndex, onNavigate, onClose }: Props) {
+export default function PortfolioDialog({ panel, monitor, trigger, photoIndex, setPhotoIndex, onNavigate, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
   const photo = photos[photoIndex];
-  const fullscreen = panel === "camera" || panel === "resume";
+  const fullscreen = panel === "camera" || panel === "resume" || panel === "photos";
   const screenPanel = isScreenPanel(panel) ? panel : null;
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!panel || !dialog) return;
     if (dialog.open) {
-      if (screenPanel) dialog.scrollTop = 0;
+      if (screenPanel) {
+        dialog.scrollTop = 0;
+        dialog.querySelector<HTMLElement>("#panel-title")?.focus({ preventScroll: true });
+      }
       return;
     }
 
@@ -74,7 +76,8 @@ export default function PortfolioDialog({ panel, monitor, fromPhone, trigger, ph
       camera.style.setProperty("--camera-entry-scale-y", String(bounds.height / height));
     }
 
-    closeRef.current?.focus({ preventScroll: true });
+    const initialFocus = screenPanel ? dialog.querySelector<HTMLElement>("#panel-title") : closeRef.current;
+    initialFocus?.focus({ preventScroll: true });
   }, [fullscreen, monitor, panel, screenPanel, trigger]);
 
   async function closePanel() {
@@ -90,6 +93,7 @@ export default function PortfolioDialog({ panel, monitor, fromPhone, trigger, ph
       await Promise.allSettled(animations.map(animation => animation.finished));
     }
     dialog.close();
+    onClose();
   }
 
   function stepPhoto(direction: number) {
@@ -118,7 +122,6 @@ export default function PortfolioDialog({ panel, monitor, fromPhone, trigger, ph
       className={`portfolio-dialog${fullscreen ? ` portfolio-dialog--${panel}` : ""}${monitor ? " portfolio-dialog--monitor" : ""}${screenPanel ? " portfolio-dialog--screen portfolio-theme" : ""}`}
       ref={dialogRef}
       aria-labelledby="panel-title"
-      onClose={onClose}
       onCancel={(event) => {
         event.preventDefault();
         void closePanel();
@@ -133,7 +136,10 @@ export default function PortfolioDialog({ panel, monitor, fromPhone, trigger, ph
       }}
     >
       {screenPanel ? (
-        <PortfolioScreen panel={screenPanel} closeRef={closeRef} onClose={closePanel} onNavigate={onNavigate} fromPhone={fromPhone} />
+        <PortfolioScreen panel={screenPanel} closeRef={closeRef} onClose={closePanel} onNavigate={(destination) => {
+          if (destination === "home" && monitor) void closePanel();
+          else onNavigate(destination);
+        }} />
       ) : panel === "camera" ? (
         <div className="camera-stage" onClick={(event) => {
           if (event.target === event.currentTarget) void closePanel();

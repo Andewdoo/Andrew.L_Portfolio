@@ -1,13 +1,12 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
-  ArrowUpRight, Gamepad2, Github, Layers3, Linkedin, Mail, MessageSquare, MountainSnow,
-  Music2, Send, Sparkles, UserRound, Wrench, X,
+  ArrowUpRight, Github, Layers3, Linkedin, Mail, MessageSquare, Send, Sparkles, UserRound, Wrench, X,
 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode, type RefObject } from "react";
 
-import { engineeringFocus, owner, panelTitles, projects, skiPhoto, skillGroups } from "@/data/content";
-import { PortfolioBackdrop, PortfolioHome, PortfolioNavigation, type ScreenPanel } from "./PortfolioHome";
+import { engineeringFocus, owner, panelTitles, projects, skillGroups } from "@/data/content";
+import { isMorePanel, PortfolioBackdrop, PortfolioHome, PortfolioNavigation, type ScreenPanel } from "./PortfolioHome";
+import PortfolioMore from "./PortfolioMore";
 import "./portfolio-screen.css";
 
 type Project = (typeof projects)[number];
@@ -18,29 +17,6 @@ function Art({ name, className = "" }: { name: string; className?: string }) {
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={"portfolio-cut portfolio-card " + className}>{children}</section>;
-}
-
-function MoreScreen() {
-  return (
-    <div className="portfolio-more-grid">
-      <Card className="portfolio-hobby">
-        <h3><Music2 aria-hidden="true" /> Music</h3>
-        <p>Listening picks coming soon.</p>
-      </Card>
-      <Card className="portfolio-hobby">
-        <h3><MountainSnow aria-hidden="true" /> Sports</h3>
-        <p>Skiing and canoeing.</p>
-        <figure>
-          <Image src={skiPhoto.image} alt={skiPhoto.alt} width={640} height={360} sizes="(max-width: 700px) 90vw, 27vw" />
-          <figcaption>{skiPhoto.title}</figcaption>
-        </figure>
-      </Card>
-      <Card className="portfolio-hobby">
-        <h3><Gamepad2 aria-hidden="true" /> Games</h3>
-        <p>Game picks coming soon.</p>
-      </Card>
-    </div>
-  );
 }
 
 function ProjectCard({ project, featured }: { project: Project; featured: boolean }) {
@@ -186,38 +162,35 @@ function ContactScreen() {
   );
 }
 
-const screens = { projects: ProjectsScreen, skills: SkillsScreen, contact: ContactScreen, more: MoreScreen };
+const screens = { projects: ProjectsScreen, skills: SkillsScreen, contact: ContactScreen };
 
 type Props = {
   panel: ScreenPanel;
   closeRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onNavigate: (panel: ScreenPanel) => void;
-  fromPhone: boolean;
 };
 
-export default function PortfolioScreen({ panel, closeRef, onClose, onNavigate, fromPhone }: Props) {
-  const Screen = panel === "home" ? null : screens[panel];
+export default function PortfolioScreen({ panel, closeRef, onClose, onNavigate }: Props) {
+  const more = isMorePanel(panel);
+  const Screen = panel === "home" || more ? null : screens[panel];
 
   return (
-    <div className="portfolio-screen" data-screen={panel}>
+    <div className="portfolio-screen" data-screen={panel} data-more={more ? "" : undefined}>
       <PortfolioBackdrop />
       <div className="portfolio-shell">
-        <PortfolioNavigation current={panel} homeRef={fromPhone ? undefined : closeRef} onSelect={(destination) => {
-          if (destination === "home" && !fromPhone) onClose();
-          else onNavigate(destination);
-        }} />
-        {fromPhone && (
-          <button type="button" ref={closeRef} className="portfolio-phone-close" aria-label="Close panel" onClick={onClose}>
-            <X aria-hidden="true" />
-          </button>
-        )}
-        {Screen ? (
-          <div className="portfolio-screen-body">
-            <header className="portfolio-hero"><h2 id="panel-title" className="portfolio-eyebrow">{panelTitles[panel]}</h2></header>
-            <div className="portfolio-content"><Screen /></div>
-          </div>
-        ) : <PortfolioHome inDialog />}
+        <button type="button" ref={closeRef} className="portfolio-screen-close" aria-label="Close panel" onClick={onClose}>
+          <X aria-hidden="true" />
+        </button>
+        <PortfolioNavigation current={panel} onSelect={onNavigate} />
+        <div className="portfolio-page">
+          {more ? <PortfolioMore panel={panel} onNavigate={onNavigate} /> : Screen ? (
+            <>
+              <header className="portfolio-hero"><h2 id="panel-title" tabIndex={-1}>{panelTitles[panel]}</h2></header>
+              <div className="portfolio-content"><Screen /></div>
+            </>
+          ) : <PortfolioHome inDialog onSelect={onNavigate} />}
+        </div>
       </div>
     </div>
   );

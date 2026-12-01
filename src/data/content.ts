@@ -22,6 +22,9 @@ export const panelTitles = {
   resume: "Resume",
   contact: "Contact",
   more: "More",
+  music: "Music",
+  sports: "Sports",
+  games: "Games",
   photos: "Off the desk",
   camera: "Camera roll",
 };

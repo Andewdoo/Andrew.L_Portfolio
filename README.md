@@ -1,6 +1,6 @@
 # Andrew Liu’s desk
 
-This portfolio opens at a seated, first-person view of Andrew’s desk, with Andrew’s introduction on the monitor. The monitor sidebar opens Projects, Skills, Contact, and More. The instant camera and paper résumé also open from the desk. In portrait and compact landscape layouts, the portfolio apps open from the iPhone. Each section supports keyboard navigation, and closing it returns focus to its launcher.
+This portfolio opens at a seated, first-person view of Andrew’s desk, with Andrew’s introduction and interests on the monitor. The sidebar opens Projects, Skills, Contact, and More. Music, Sports, and Games also open directly from the cards on Home. The instant camera and paper résumé open from the desk. In portrait and compact landscape layouts, the portfolio apps open from the iPhone. Each app supports keyboard navigation, and closing it returns focus to its launcher.
 
 ## Run
 

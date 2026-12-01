@@ -306,7 +306,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .photo-panel figcaption { margin-top: .85rem; }
 .photo-actions { display: flex; align-items: center; justify-content: flex-end; gap: .7rem; margin-top: .75rem; color: var(--muted); }
 
-.portfolio-dialog:is(.portfolio-dialog--resume, .portfolio-dialog--camera, .portfolio-dialog--monitor, .portfolio-dialog--screen) {
+.portfolio-dialog:is(.portfolio-dialog--resume, .portfolio-dialog--photos, .portfolio-dialog--camera, .portfolio-dialog--monitor, .portfolio-dialog--screen) {
   --entry-x: 50vw;
   --entry-y: 50vh;
   --entry-width: 0px;
@@ -322,6 +322,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   border-radius: 0;
   box-shadow: none;
 }
+
+.portfolio-dialog--photos .photo-panel { max-width: none; }
+.portfolio-dialog--photos .photo-image { height: 72dvh; }
 
 .portfolio-dialog--resume {
   --line: #dadce0;

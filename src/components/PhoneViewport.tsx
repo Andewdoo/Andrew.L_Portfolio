@@ -1,4 +1,4 @@
-import { Ellipsis, House } from "lucide-react";
+import { House } from "lucide-react";
 import { panelTitles, type Panel } from "@/data/content";
 import "./phone.css";
 
@@ -6,7 +6,7 @@ type Props = {
   onSelect: (panel: Panel, trigger: HTMLElement) => void;
 };
 
-const phoneApps = ["home", "projects", "skills", "contact", "photos", "resume", "more"] as const;
+const phoneApps = ["home", "projects", "skills", "contact", "photos", "resume"] as const;
 
 export default function PhoneViewport({ onSelect }: Props) {
   return (
@@ -23,7 +23,7 @@ export default function PhoneViewport({ onSelect }: Props) {
               <button type="button" key={panel} aria-haspopup="dialog"
                 onClick={event => onSelect(panel, event.currentTarget)}>
                 <span className="phone-app-icon" aria-hidden="true">
-                  {panel === "home" ? <House /> : panel === "more" ? <Ellipsis /> : (
+                  {panel === "home" ? <House /> : (
                     <img src={`/scene/desktop/${panel}.png`} alt="" draggable={false} />
                   )}
                 </span>
