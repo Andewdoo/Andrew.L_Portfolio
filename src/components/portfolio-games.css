@@ -362,7 +362,7 @@
 .games-metrics > div:has(.games-rank-ascendant) { padding-left: 4rem; }
 .games-metrics dt { color: var(--muted); font-size: .72rem; }
 .games-metrics dd { margin: 0 0 .2rem; line-height: 1.35; }
-.games-metrics :is(.games-rank-icon, .games-matches-icon) {
+.games-metrics :is(.games-rank-icon, .games-duration-icon) {
   position: absolute;
   inset: 50% auto auto 0;
   width: 1.65rem;
@@ -370,7 +370,7 @@
   transform: translateY(-50%);
 }
 .games-metrics .games-rank-ascendant { width: 3.15rem; height: 3.45rem; }
-.games-metrics .games-matches-icon { color: #d3ccc6; stroke-width: 1.55; }
+.games-metrics .games-duration-icon { color: #d3ccc6; stroke-width: 1.55; }
 
 .games-detail-quote {
   position: absolute;
@@ -488,7 +488,7 @@
   .games-metrics dt { font-size: .66rem; }
   .games-metrics > div:has(svg, img) { padding-left: 1.65rem; }
   .games-metrics > div:has(.games-rank-ascendant) { padding-left: 2.2rem; }
-  .games-metrics :is(.games-rank-icon, .games-matches-icon) { width: 1.25rem; height: 1.25rem; }
+  .games-metrics :is(.games-rank-icon, .games-duration-icon) { width: 1.25rem; height: 1.25rem; }
   .games-metrics .games-rank-ascendant { width: 1.75rem; height: 2rem; }
 }
 

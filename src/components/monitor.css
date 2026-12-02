@@ -1,6 +1,7 @@
 .portfolio-theme {
   --monitor-background: #edeae5;
   --portfolio-dark-background: #111616;
+  --portfolio-spotify-green: #70ef24;
   --accent-hover: #e9dcc2;
   color: var(--ink);
   background: var(--monitor-background);

@@ -7,7 +7,7 @@
 
 .portfolio-screen[data-screen="music"] {
   --portfolio-sidebar-gap: 0px;
-  --accent: #70ef24;
+  --accent: var(--portfolio-spotify-green);
   --accent-soft: var(--portfolio-sidebar-active);
   --accent-hover: #355d2d;
   --ink: #f5f7f6;

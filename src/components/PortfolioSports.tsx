@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowLeft, Images, MountainSnow, Snowflake, Trophy, Volleyball, Waves, X } from "lucide-react";
+import { ArrowLeft, Dumbbell, Images, MountainSnow, Snowflake, Trophy, Volleyball, Waves, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { sportPhotos } from "@/data/content";
@@ -11,20 +11,26 @@ const sports = [
   {
     title: "Skating",
     description: "Recreational and seasonal.",
-    image: "/scene/desktop/sports-skating.webp",
+    image: "/scene/desktop/sports-pixel-skating.webp",
     Icon: Snowflake,
   },
   {
     title: "Swimming",
     description: "U11 backstroke national gold.",
-    image: "/scene/desktop/sports-swimming.webp",
+    image: "/scene/desktop/sports-pixel-swimming.webp",
     Icon: Waves,
   },
   {
     title: "Snowboarding",
     description: "Recreational and seasonal.",
-    image: "/scene/desktop/sports-snowboarding.webp",
+    image: "/scene/desktop/sports-pixel-snowboarding.webp",
     Icon: MountainSnow,
+  },
+  {
+    title: "Calisthenics & Weight Lifting",
+    description: "Bodyweight exercises and strength training.",
+    image: "/scene/desktop/sports-pixel-strength-training.webp",
+    Icon: Dumbbell,
   },
 ] as const;
 
@@ -73,7 +79,7 @@ export default function PortfolioSports({ onBack }: { onBack: () => void }) {
       <div className="sports-cards">
         <article className="sports-feature">
           <div className="sports-feature-image">
-            <Image src="/scene/desktop/more-badminton.webp" alt="" fill sizes="(max-width: 620px) 94vw, 29vw" />
+            <Image src="/scene/desktop/sports-pixel-badminton.webp" alt="" fill unoptimized />
           </div>
           <div className="sports-feature-copy">
             <h3>Badminton</h3>
@@ -94,7 +100,7 @@ export default function PortfolioSports({ onBack }: { onBack: () => void }) {
         <div className="sports-card-grid">
           {sports.map(({ title, description, image, Icon }) => (
             <article className="sports-card" key={title}>
-              <Image src={image} alt="" width={900} height={450} sizes="(max-width: 620px) 94vw, 31vw" />
+              <Image src={image} alt="" width={1144} height={502} unoptimized />
               <div className="sports-card-copy">
                 <Icon aria-hidden="true" />
                 <div>

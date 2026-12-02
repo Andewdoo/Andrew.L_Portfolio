@@ -1,6 +1,6 @@
 import Image from "next/image";
 import {
-  ArrowLeft, ArrowRight, CircleDot, Crosshair, Gem, Shield,
+  ArrowLeft, ArrowRight, CalendarDays, CircleDot, Gem, Shield,
 } from "lucide-react";
 import { useRef, useState, type RefObject } from "react";
 
@@ -10,27 +10,32 @@ const library = [
   {
     id: "valorant", name: "Valorant", mark: "", category: "Competitive FPS",
     result: "Ascendant 3", resultLabel: "Current Rank",
-    highlight: "Tactical shooter with a focus on teamwork, strategy and precision. I’ve been playing consistently and reached Ascendant 3.",
-  },
-  {
-    id: "league", name: "League of Legends", mark: "L", category: "MOBA · Strategy",
-    result: "Unranked", resultLabel: "Current Rank", RankIcon: Shield,
-    highlight: "I play for the depth, teamplay, and constantly evolving meta.",
-  },
-  {
-    id: "osu", name: "osu!", mark: "osu!", category: "Rhythm",
-    result: "#149760", resultLabel: "Global Rank", RankIcon: CircleDot,
-    highlight: "A rhythm game that keeps my aim, timing, and focus sharp.",
+    playingFor: "~4 Years",
+    highlight: "My main game I have been playing on and off for 4 years, managed to reach Ascendant 3 through clean communication and composure under tough situations",
   },
   {
     id: "fortnite", name: "Fortnite", mark: "F", category: "Battle Royale",
     result: "Diamond 2", resultLabel: "Current Rank", RankIcon: Gem,
-    highlight: "I like the fast pace, the building mechanics, and how much the game changes.",
+    playingFor: "~8 years",
+    highlight: "My childhood game that I still play to this day with my friends, many of my best and funniest childhood memories were on this game",
+  },
+  {
+    id: "osu", name: "osu!", mark: "osu!", category: "Rhythm",
+    result: "#102360", resultLabel: "Global Rank", RankIcon: CircleDot,
+    playingFor: "~2 years",
+    highlight: "A rythym game that keeps my coordination, concentration and timing on point before I play any intense aim heavy games",
   },
   {
     id: "roblox", name: "Roblox", mark: "", category: "Creation · Sandbox",
     result: "Just for fun", resultLabel: "Play & Build",
-    highlight: "I play with friends and build my own experiments, including a small real-time strategy game I shipped.",
+    playingFor: "~11 years",
+    highlight: "the quick and easy game I play with friends when we just want a quick laugh",
+  },
+  {
+    id: "league", name: "League of Legends", mark: "L", category: "MOBA · Strategy",
+    result: "Unranked", resultLabel: "Current Rank", RankIcon: Shield,
+    playingFor: "~3 months",
+    highlight: "yea I dont even know, I just finished the tutorial",
   },
 ] as const;
 
@@ -78,12 +83,10 @@ function GameDetail({ game, titleRef, onClose }: {
             <dt>{game.resultLabel}</dt>
             <dd><RankIcon game={game} />{game.result}</dd>
           </div>
-          {valorant && (
-            <div>
-              <dt>Total Matches</dt>
-              <dd><Crosshair className="games-matches-icon" aria-hidden="true" />~220</dd>
-            </div>
-          )}
+          <div>
+            <dt>Playing For</dt>
+            <dd><CalendarDays className="games-duration-icon" aria-hidden="true" />{game.playingFor}</dd>
+          </div>
         </dl>
       </div>
       {valorant && <blockquote className="games-detail-quote">“ Defuse<br />plant<br />win ”</blockquote>}

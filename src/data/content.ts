@@ -35,27 +35,13 @@ export const pitwallProject = {
   title: "Pitwall",
   summary: "Coming soon.",
   href: "/projects/pitwall",
-  category: "In progress",
   art: "pitwall-red",
 } as const;
 
 export const projects = [
   {
-    title: "Devlify",
-    category: "AI / ML",
-    art: "tutor-blue",
-    summary: "An AI learning workspace with subject-specific tutors, file analysis, and saved conversations.",
-    contribution: "I built the tutoring interface and a FastAPI backend that saves each learner’s chat history.",
-    stack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL"],
-    image: "/images/devlify-workspace-preview.png",
-    alt: "Devlify learning workspace with subject navigation and a chat composer",
-    demo: "https://devlify-eight.vercel.app/",
-    code: "https://github.com/Andewdoo/Devlify",
-  },
-  {
     title: "Elara.ai",
     featured: true,
-    category: "AI / ML",
     art: "evidence",
     summary: "A claim verification workspace that turns retrieved evidence into a report with traceable citations.",
     contribution: "I designed the verification pipeline to preserve sources, flag insufficient evidence, and audit citations.",
@@ -65,15 +51,38 @@ export const projects = [
     demo: "https://elara-ai-web.vercel.app/",
     code: "https://github.com/Andewdoo/Elara.ai",
   },
+  {
+    title: "Devlify",
+    art: "tutor-blue",
+    summary: "An AI learning workspace with subject-specific tutors, file analysis, and saved conversations.",
+    contribution: "I built the tutoring interface and a FastAPI backend that saves each learner’s chat history.",
+    stack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL"],
+    image: "/images/devlify-workspace-preview.png",
+    alt: "Devlify learning workspace with subject navigation and a chat composer",
+    demo: "https://devlify-eight.vercel.app/",
+    code: "https://github.com/Andewdoo/Devlify",
+  },
   pitwallProject,
-];
+  {
+    title: "Bullion",
+    summary: "Coming Soon",
+    image: "/scene/desktop/bullion-stocks.webp",
+    alt: "Illustrated stock-market candlestick chart",
+  },
+  {
+    title: "Roblox Game (TBD)",
+    summary: "Coming Soon",
+    image: "/scene/games/roblox.webp",
+    alt: "",
+  },
+] as const;
 
 export const skillGroups = [
-  { title: "Languages", items: ["TypeScript", "JavaScript", "Python", "SQL", "C/C++", "HTML/CSS", "MATLAB"] },
+  { title: "Languages", items: ["TypeScript", "JavaScript", "Python", "SQL", "C/C++", "HTML/CSS", "MATLAB", "Lua"] },
   { title: "Frontend & backend", items: ["React", "Next.js", "Node.js", "FastAPI", "SQLAlchemy", "Celery", "REST APIs", "WebSockets"] },
   { title: "Data & infrastructure", items: ["PostgreSQL", "MongoDB", "AWS (EC2, S3)", "Docker", "pgvector", "Redis"] },
   { title: "AI & tools", items: ["Git", "GitHub CI/CD", "pytest", "LangGraph", "LangChain"] },
-];
+] as const;
 
 export const engineeringFocus = [
   {
@@ -88,7 +97,7 @@ export const engineeringFocus = [
     title: "Retrieval-augmented generation (RAG)",
     description: "Built an evidence pipeline that stores source embeddings in pgvector, retrieves relevant passages for each claim, and cites those passages in generated reports.",
   },
-];
+] as const;
 
 export const skiPhoto = {
   title: "Sunset on the slopes",
@@ -98,11 +107,15 @@ export const skiPhoto = {
 };
 
 // Put personal photos in public/scene/sports/ and list their URL and alt text here.
-export const sportPhotos: Record<"Badminton" | "Skating" | "Swimming" | "Snowboarding", { src: string; alt: string }[]> = {
+export const sportPhotos: Record<
+  "Badminton" | "Skating" | "Swimming" | "Snowboarding" | "Calisthenics & Weight Lifting",
+  { src: string; alt: string }[]
+> = {
   Badminton: [],
   Skating: [],
   Swimming: [],
   Snowboarding: [],
+  "Calisthenics & Weight Lifting": [],
 };
 
 export const photos = [

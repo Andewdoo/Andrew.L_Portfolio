@@ -1,14 +1,16 @@
 import Link from "next/link";
 import {
-  ArrowUpRight, Github, Layers3, Linkedin, Mail, MessageSquare, Send, Sparkles, UserRound, Wrench, X,
+  ArrowUpRight, Github, Linkedin, Mail, MessageSquare, Send, Sparkles, UserRound, X,
 } from "lucide-react";
-import { useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import type { FormEvent, ReactNode, RefObject } from "react";
 
-import { engineeringFocus, owner, panelTitles, projects, skillGroups } from "@/data/content";
+import { owner, panelTitles, projects } from "@/data/content";
 import { isHobbyPanel, PortfolioBackdrop, PortfolioHome, PortfolioNavigation, type ScreenPanel } from "./PortfolioHome";
 import PortfolioInterests from "./PortfolioMore";
 import PortfolioMusic from "./PortfolioMusic";
+import PortfolioSkills from "./PortfolioSkills";
 import "./portfolio-screen.css";
+import "./portfolio-skills.css";
 
 type Project = (typeof projects)[number];
 
@@ -20,11 +22,14 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
   return <section className={"portfolio-cut portfolio-card " + className}>{children}</section>;
 }
 
-function ProjectCard({ project, featured }: { project: Project; featured: boolean }) {
+function ProjectCard({ project }: { project: Project }) {
+  const art = "art" in project ? project.art : undefined;
+  const featured = "featured" in project && project.featured;
+
   return (
-    <article className={"portfolio-cut portfolio-project" + (featured ? " portfolio-project--featured" : "")}>
-      <div className="portfolio-cut portfolio-project-art" data-art={project.art} data-preview={"image" in project}>
-        <Art name={project.art} />
+    <article className="portfolio-cut portfolio-project">
+      <div className="portfolio-cut portfolio-project-art" data-art={art} data-preview={"image" in project}>
+        {art && <Art name={art} />}
         {"image" in project && <img className="portfolio-project-preview" src={project.image} alt={project.alt} />}
       </div>
       <div className="portfolio-project-copy">
@@ -38,7 +43,7 @@ function ProjectCard({ project, featured }: { project: Project; featured: boolea
           {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
         </ul>}
       </div>
-      <div className="portfolio-project-actions">
+      {("href" in project || "demo" in project) && <div className="portfolio-project-actions">
         {"href" in project ? (
           <Link className="portfolio-cut portfolio-action" href={project.href} aria-label={"View " + project.title}>
             <span className="portfolio-play" aria-hidden="true" /> View Project
@@ -53,66 +58,16 @@ function ProjectCard({ project, featured }: { project: Project; featured: boolea
             </a>
           </>
         )}
-      </div>
+      </div>}
     </article>
   );
 }
 
-const filters = [
-  { label: "All", Icon: Layers3 },
-  { label: "AI / ML", Icon: Sparkles },
-  { label: "In progress", Icon: Wrench },
-] as const;
-
 function ProjectsScreen() {
-  const [filter, setFilter] = useState<(typeof filters)[number]["label"]>("All");
-  const visibleProjects = filter === "All" ? projects : projects.filter((project) => project.category === filter);
-  const featured = visibleProjects.find((project) => "featured" in project && project.featured);
-  const otherProjects = visibleProjects.filter((project) => project !== featured);
   return (
-    <>
-      {featured && <ProjectCard project={featured} featured />}
-      <div className="portfolio-filters" role="group" aria-label="Filter projects">
-        {filters.map(({ label, Icon }) => (
-          <button className="portfolio-cut" type="button" key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>
-            <Icon aria-hidden="true" /> {label}
-          </button>
-        ))}
-      </div>
-      {otherProjects.length > 0 && <div className="portfolio-project-grid">
-        {otherProjects.map((project) => <ProjectCard key={project.title} project={project} featured={false} />)}
-      </div>}
-      <p className="portfolio-project-count" aria-live="polite">{visibleProjects.length} of {projects.length} projects shown</p>
-    </>
-  );
-}
-
-function SkillsScreen() {
-  return (
-    <>
-      <section className="portfolio-skills-section" aria-labelledby="engineering-focus-heading">
-        <h3 id="engineering-focus-heading">Engineering focus</h3>
-        <div className="portfolio-focus-grid">
-          {engineeringFocus.map(({ title, description }) => (
-            <Card key={title} className="portfolio-skill-card portfolio-focus-card">
-              <h4>{title}</h4>
-              <p>{description}</p>
-            </Card>
-          ))}
-        </div>
-      </section>
-      <section className="portfolio-skills-section" aria-labelledby="technical-skills-heading">
-        <h3 id="technical-skills-heading">Technical skills</h3>
-        <div className="portfolio-skills-grid">
-          {skillGroups.map(({ title, items }) => (
-            <Card key={title} className="portfolio-skill-card">
-              <h4>{title}</h4>
-              <ul className="portfolio-stack">{items.map((item) => <li key={item}>{item}</li>)}</ul>
-            </Card>
-          ))}
-        </div>
-      </section>
-    </>
+    <div className="portfolio-project-grid">
+      {projects.map((project) => <ProjectCard key={project.title} project={project} />)}
+    </div>
   );
 }
 
@@ -163,7 +118,7 @@ function ContactScreen() {
   );
 }
 
-const screens = { projects: ProjectsScreen, skills: SkillsScreen, contact: ContactScreen };
+const screens = { projects: ProjectsScreen, contact: ContactScreen };
 
 type Props = {
   panel: ScreenPanel;
@@ -175,7 +130,7 @@ type Props = {
 export default function PortfolioScreen({ panel, closeRef, onClose, onNavigate }: Props) {
   const hobby = isHobbyPanel(panel);
   const interests = hobby || panel === "more";
-  const Screen = panel === "home" || interests ? null : screens[panel];
+  const Screen = panel === "home" || panel === "skills" || interests ? null : screens[panel];
   const closeButton = (
     <button type="button" ref={closeRef} className="portfolio-screen-close" aria-label="Close panel" onClick={onClose}>
       <X aria-hidden="true" />
@@ -189,7 +144,7 @@ export default function PortfolioScreen({ panel, closeRef, onClose, onNavigate }
         {panel !== "music" && closeButton}
         <PortfolioNavigation current={panel} onSelect={onNavigate} />
         <div className="portfolio-page">
-          {panel === "music" ? <PortfolioMusic closeButton={closeButton} /> : interests ? (
+          {panel === "skills" ? <PortfolioSkills /> : panel === "music" ? <PortfolioMusic closeButton={closeButton} /> : interests ? (
             <PortfolioInterests panel={panel} onNavigate={onNavigate} />
           ) : Screen ? (
             <>
