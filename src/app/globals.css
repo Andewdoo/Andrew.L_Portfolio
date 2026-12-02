@@ -52,6 +52,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   --travel-x: 0;
   --travel-y: 0;
   --pressed: 0;
+  --look-x: 0;
   --look-y: 0;
   position: relative;
   /* Size the room and its interactive layers together. Limit cropping on ultrawide screens. */
@@ -63,9 +64,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 }
 @media (prefers-reduced-motion: no-preference) and (any-pointer: fine) {
   .desk-frame {
-    /* Pan within the portion of the room that extends beyond the viewport. */
-    --pan-y: clamp(0px, calc((var(--desk-height) - 100svh) / 2), .52%);
-    transform: translate3d(0, calc(-1 * var(--look-y) * var(--pan-y)), 0);
+    /* Leave room at each edge for the pan, even when the desk fits the viewport. */
+    transform: translate3d(calc(-1.25% * var(--look-x)), calc(-1.25% * var(--look-y)), 0) scale(1.03);
   }
 }
 .room-render, .mouse-rig, .mouse-hand {
@@ -92,13 +92,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   user-select: none;
 }
 .monitor-glass {
+  --monitor-left-taper: 1.13;
   position: absolute;
   left: calc(455.84 / 1672 * 100%);
   top: calc(237 / 941 * 100%);
   width: calc(778.32 / 1672 * 100%);
   height: calc(395 / 941 * 100%);
   overflow: hidden;
-  clip-path: polygon(1.13% 0,98.74% 0,100% 100%,0 100%);
+  clip-path: polygon(calc(var(--monitor-left-taper) * 1%) 0,98.74% 0,100% 100%,0 100%);
 }
 .desk-object {
   --prop-glow: .65;

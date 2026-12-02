@@ -1,5 +1,6 @@
 .portfolio-theme {
   --monitor-background: #edeae5;
+  --portfolio-dark-background: #111616;
   --accent-hover: #e9dcc2;
   color: var(--ink);
   background: var(--monitor-background);
@@ -8,7 +9,7 @@
 
 .monitor-desktop,
 .portfolio-dialog--monitor.portfolio-dialog--screen,
-.portfolio-dialog--screen:has(.portfolio-screen[data-more]) {
+.portfolio-dialog--screen:has(.portfolio-screen:not([data-screen="home"])) {
   color-scheme: dark;
   --monitor-background: #1c2728;
   --bg: #263334;
@@ -24,6 +25,15 @@
   --control-edge: #778e88;
   --control-ink: var(--ink);
   --surface-shadow: #0b121541;
+}
+
+.portfolio-dialog--screen:has(.portfolio-screen:is([data-screen="projects"], [data-screen="skills"], [data-screen="contact"])) {
+  --monitor-background: var(--portfolio-dark-background);
+  --bg: #1a2120;
+  --surface: #232b2a;
+  --line: #3f4a48;
+  --control-bg: var(--surface);
+  --control-hover: #343d3b;
 }
 
 .portfolio-dialog--monitor .portfolio-landscape { display: none; }
@@ -75,8 +85,8 @@
 }
 .portfolio-navigation button svg { width: 1.75em; height: 1.75em; stroke-width: 2.15; }
 .portfolio-navigation button:hover { background: var(--control-hover); }
-.portfolio-navigation button:is([aria-current="page"], [data-active]) { background: var(--accent-soft); color: var(--accent); }
-.portfolio-navigation button:is([aria-current="page"], [data-active]):hover { background: var(--accent-hover); }
+.portfolio-navigation button[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+.portfolio-navigation button[aria-current="page"]:hover { background: var(--accent-hover); }
 .portfolio-navigation button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .portfolio-eyebrow {
@@ -266,12 +276,12 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 9.7cqw minmax(0, 1fr);
+  grid-template-columns: 11cqw minmax(0, 1fr);
   align-items: start;
   column-gap: 5.1cqw;
   width: 100%;
   height: 100%;
-  padding: 0 4cqw 0 2.3cqw;
+  padding: 0 4cqw 0 1cqw;
   overflow: hidden;
   background:
     linear-gradient(90deg, #101a1a12 38%, #101a1a69 58%, #101a1a7a),
@@ -284,9 +294,10 @@
 .monitor-glass { container-type: size; }
 .monitor-desktop .portfolio-navigation {
   grid-auto-rows: minmax(0, 1fr);
-  gap: 2.6cqh;
+  gap: 1.5cqh;
   block-size: 100cqh;
-  padding-block: 5cqh 4cqh;
+  padding-block: 5cqh;
+  transform: translateX(1.25cqw) skewX(atan2(calc(-1cqw * var(--monitor-left-taper)), 100cqh));
 }
 .monitor-desktop .portfolio-navigation button { box-shadow: inset 0 0 0 1px #b1c6bd45; }
 .monitor-desktop .portfolio-navigation button[aria-current="page"] { box-shadow: inset 0 0 0 1px #f0c18a75; }

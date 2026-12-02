@@ -5,8 +5,9 @@ import {
 import { useState, type FormEvent, type ReactNode, type RefObject } from "react";
 
 import { engineeringFocus, owner, panelTitles, projects, skillGroups } from "@/data/content";
-import { isMorePanel, PortfolioBackdrop, PortfolioHome, PortfolioNavigation, type ScreenPanel } from "./PortfolioHome";
-import PortfolioMore from "./PortfolioMore";
+import { isHobbyPanel, PortfolioBackdrop, PortfolioHome, PortfolioNavigation, type ScreenPanel } from "./PortfolioHome";
+import PortfolioInterests from "./PortfolioMore";
+import PortfolioMusic from "./PortfolioMusic";
 import "./portfolio-screen.css";
 
 type Project = (typeof projects)[number];
@@ -172,19 +173,25 @@ type Props = {
 };
 
 export default function PortfolioScreen({ panel, closeRef, onClose, onNavigate }: Props) {
-  const more = isMorePanel(panel);
-  const Screen = panel === "home" || more ? null : screens[panel];
+  const hobby = isHobbyPanel(panel);
+  const interests = hobby || panel === "more";
+  const Screen = panel === "home" || interests ? null : screens[panel];
+  const closeButton = (
+    <button type="button" ref={closeRef} className="portfolio-screen-close" aria-label="Close panel" onClick={onClose}>
+      <X aria-hidden="true" />
+    </button>
+  );
 
   return (
-    <div className="portfolio-screen" data-screen={panel} data-more={more ? "" : undefined}>
+    <div className="portfolio-screen" data-screen={panel} data-hobby={hobby ? "" : undefined}>
       <PortfolioBackdrop />
       <div className="portfolio-shell">
-        <button type="button" ref={closeRef} className="portfolio-screen-close" aria-label="Close panel" onClick={onClose}>
-          <X aria-hidden="true" />
-        </button>
+        {panel !== "music" && closeButton}
         <PortfolioNavigation current={panel} onSelect={onNavigate} />
         <div className="portfolio-page">
-          {more ? <PortfolioMore panel={panel} onNavigate={onNavigate} /> : Screen ? (
+          {panel === "music" ? <PortfolioMusic closeButton={closeButton} /> : interests ? (
+            <PortfolioInterests panel={panel} onNavigate={onNavigate} />
+          ) : Screen ? (
             <>
               <header className="portfolio-hero"><h2 id="panel-title" tabIndex={-1}>{panelTitles[panel]}</h2></header>
               <div className="portfolio-content"><Screen /></div>

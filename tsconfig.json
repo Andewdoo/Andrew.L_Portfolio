@@ -32,9 +32,12 @@
     "**/*.ts",
     "**/*.tsx",
     ".next-development/types/**/*.ts",
+    ".next-production/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    "tmp/blender-desk/width-verify/types/**/*.ts"
+    "tmp/blender-desk/games-preview/types/**/*.ts",
+    "tmp/blender-desk/width-verify/types/**/*.ts",
+    "tmp/blender-desk/games-build-check/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

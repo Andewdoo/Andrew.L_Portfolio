@@ -3,18 +3,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 
-import { about, panelTitles, skiPhoto, type Panel } from "@/data/content";
+import { about, panelTitles, type Panel } from "@/data/content";
 import "./monitor.css";
-
-const portfolioTabs = {
-  home: House,
-  projects: Folder,
-  skills: BarChart,
-  contact: Mail,
-  more: Ellipsis,
-};
-
-const tabs = ["home", "projects", "skills", "contact", "more"] as const;
 
 const hobbies = [
   {
@@ -25,8 +15,8 @@ const hobbies = [
   },
   {
     panel: "sports",
-    description: "Skiing, badminton, and more.",
-    cover: skiPhoto.image,
+    description: "Badminton, swimming, and winter sports.",
+    cover: "/scene/desktop/more-badminton.webp",
     Icon: MountainSnow,
   },
   {
@@ -37,16 +27,24 @@ const hobbies = [
   },
 ] as const;
 
-export type HobbyPanel = (typeof hobbies)[number]["panel"];
-export type MorePanel = "more" | HobbyPanel;
-export type ScreenPanel = (typeof tabs)[number] | HobbyPanel;
+const mainTabs = [
+  { panel: "home", Icon: House },
+  { panel: "projects", Icon: Folder },
+  { panel: "skills", Icon: BarChart },
+  { panel: "contact", Icon: Mail },
+] as const;
 
-export function isMorePanel(panel: Panel | null): panel is MorePanel {
-  return panel === "more" || hobbies.some((hobby) => hobby.panel === panel);
+const moreTab = { panel: "more", Icon: Ellipsis } as const;
+
+export type HobbyPanel = (typeof hobbies)[number]["panel"];
+export type ScreenPanel = (typeof mainTabs)[number]["panel"] | HobbyPanel | typeof moreTab.panel;
+
+export function isHobbyPanel(panel: Panel | null): panel is HobbyPanel {
+  return hobbies.some((hobby) => hobby.panel === panel);
 }
 
 export function isScreenPanel(panel: Panel | null): panel is ScreenPanel {
-  return isMorePanel(panel) || tabs.some((tab) => tab === panel);
+  return panel === "more" || isHobbyPanel(panel) || mainTabs.some((tab) => tab.panel === panel);
 }
 
 type NavigationProps = {
@@ -56,32 +54,19 @@ type NavigationProps = {
 };
 
 export function PortfolioNavigation({ current, opensDialog, onSelect }: NavigationProps) {
+  const tabs = isHobbyPanel(current) ? [...mainTabs, ...hobbies] : [...mainTabs, moreTab];
+
   return (
     <nav className="portfolio-navigation" aria-label="Portfolio navigation">
-      {tabs.map((tab) => {
-        const Icon = portfolioTabs[tab];
-        return (
-          <button key={tab} type="button"
-            aria-current={tab === current ? "page" : undefined}
-            data-active={tab === "more" && isMorePanel(current) ? "" : undefined}
-            aria-haspopup={opensDialog && tab !== "home" ? "dialog" : undefined}
-            onClick={(event) => onSelect(tab, event.currentTarget)}>
-            <Icon aria-hidden="true" />
-            <span>{panelTitles[tab]}</span>
-          </button>
-        );
-      })}
-      {isMorePanel(current) && (
-        <div className="portfolio-more-nav" role="group" aria-label="More sections">
-          {hobbies.map(({ panel, Icon }) => (
-            <button key={panel} type="button" aria-current={panel === current ? "page" : undefined}
-              onClick={(event) => onSelect(panel, event.currentTarget)}>
-              <Icon aria-hidden="true" />
-              <span>{panelTitles[panel]}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {tabs.map(({ panel: tab, Icon }) => (
+        <button key={tab} type="button"
+          aria-current={tab === current ? "page" : undefined}
+          aria-haspopup={opensDialog && tab !== "home" ? "dialog" : undefined}
+          onClick={(event) => onSelect(tab, event.currentTarget)}>
+          <Icon aria-hidden="true" />
+          <span>{panelTitles[tab]}</span>
+        </button>
+      ))}
     </nav>
   );
 }

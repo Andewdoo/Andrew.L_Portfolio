@@ -97,6 +97,14 @@ export const skiPhoto = {
   image: "/images/offline-01-02.webp",
 };
 
+// Put personal photos in public/scene/sports/ and list their URL and alt text here.
+export const sportPhotos: Record<"Badminton" | "Skating" | "Swimming" | "Snowboarding", { src: string; alt: string }[]> = {
+  Badminton: [],
+  Skating: [],
+  Swimming: [],
+  Snowboarding: [],
+};
+
 export const photos = [
   {
     title: "Toronto, from the water",

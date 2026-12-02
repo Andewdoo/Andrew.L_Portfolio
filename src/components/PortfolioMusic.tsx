@@ -1,8 +1,8 @@
 import {
-  ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Disc3, Ellipsis, ExternalLink, Headphones,
+  ArrowLeft, ArrowRight, ChevronDown, Disc3, Ellipsis, ExternalLink, Headphones,
   Heart, Maximize2, MonitorSpeaker, Pause, Play, Repeat1, Shuffle, SkipBack, SkipForward, UsersRound, X,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 import { useSpotifyEmbed } from "@/lib/spotifyEmbed";
 import "./portfolio-music.css";
@@ -59,8 +59,34 @@ type Listening = { liked: string[]; recent: string[] };
 type TrackView = "top" | "liked" | "playlist" | "history";
 type Period = "sample" | "device";
 
+const dashboardSections = [
+  { id: "stats", label: "Stats" },
+  { id: "artists", label: "Artists" },
+  { id: "tracks", label: "Tracks" },
+  { id: "playlists", label: "Playlists" },
+  { id: "recent", label: "Recent" },
+] as const;
+type DashboardSection = (typeof dashboardSections)[number]["id"];
+const shortScreenQuery = "(max-height: 440px), (max-width: 539px) and (max-height: 500px)";
+const shortestScreenQuery = "(max-height: 360px), (max-width: 539px) and (max-height: 440px)";
 const initialListening: Listening = { liked: [nights.id, breathe.id, creepin.id], recent: [] };
 const bars = [43, 46, 64, 55, 79, 93, 80, 59, 78, 108, 87, 70, 68, 51];
+
+function watchTrackPageSize(onChange: () => void) {
+  const screen = window.matchMedia(shortScreenQuery);
+  const shortest = window.matchMedia(shortestScreenQuery);
+  screen.addEventListener("change", onChange);
+  shortest.addEventListener("change", onChange);
+  return () => {
+    screen.removeEventListener("change", onChange);
+    shortest.removeEventListener("change", onChange);
+  };
+}
+
+function trackPageSize() {
+  if (window.matchMedia(shortestScreenQuery).matches) return 2;
+  return window.matchMedia(shortScreenQuery).matches ? 3 : 5;
+}
 
 function durationLabel(seconds: number) {
   const wholeSeconds = Math.max(0, Math.floor(seconds));
@@ -80,9 +106,8 @@ function knownIds(value: unknown): string[] {
   return [...new Set(value.filter((id): id is string => typeof id === "string" && catalog.has(id)))];
 }
 
-function Cover({ track, wide }: { track: Track; wide?: boolean }) {
-  const cover = wide && track.cover === "blond" ? "blond-wide" : track.cover;
-  return <img src={art + cover + ".webp"} alt="" draggable={false} />;
+function Cover({ track }: { track: Track }) {
+  return <img src={art + track.cover + ".webp"} alt="" draggable={false} />;
 }
 
 function TrackName({ track }: { track: Track }) {
@@ -107,9 +132,11 @@ function PeriodSelect({ label, value, onChange }: { label: string; value: Period
   );
 }
 
-export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
+export default function PortfolioMusic({ closeButton }: { closeButton: ReactNode }) {
   const [saved, setSaved] = useState<Listening | null>(null);
+  const [section, setSection] = useState<DashboardSection>("tracks");
   const [trackView, setTrackView] = useState<TrackView>("top");
+  const [trackPage, setTrackPage] = useState(0);
   const [playlist, setPlaylist] = useState(playlists[0]);
   const [statsPeriod, setStatsPeriod] = useState<Period>("sample");
   const [tracksPeriod, setTracksPeriod] = useState<Period>("sample");
@@ -119,6 +146,7 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
   const [repeat, setRepeat] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
   const [notice, setNotice] = useState("");
+  const tracksPerPage = useSyncExternalStore(watchTrackPageSize, trackPageSize, () => 5);
   const connectTimer = useRef<number | undefined>(undefined);
   const tracksHeading = useRef<HTMLHeadingElement>(null);
   const playerToggle = useRef<HTMLButtonElement>(null);
@@ -135,6 +163,10 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
   const playing = activePlayback?.playing ?? false;
   const deviceTracks = tracksPeriod === "device" ? history : topTracks;
   const visible = { top: deviceTracks, liked, playlist: playlist.tracks, history }[trackView];
+  const pageCount = Math.max(1, Math.ceil(visible.length / tracksPerPage));
+  const page = Math.min(trackPage, pageCount - 1);
+  const pageStart = page * tracksPerPage;
+  const pageTracks = visible.slice(pageStart, pageStart + tracksPerPage);
   const title = { top: tracksPeriod === "device" ? "Tracks opened" : "Top tracks", liked: "Liked songs", playlist: playlist.title, history: "Listening history" }[trackView];
 
   useEffect(() => {
@@ -197,7 +229,7 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
 
   function startPlaylist(item: Playlist) {
     setPlaylist(item);
-    setTrackView("playlist");
+    showTrackView("playlist");
     start(item.tracks[0], item.tracks);
   }
 
@@ -236,7 +268,9 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
   }
 
   function showTrackView(view: TrackView) {
+    setSection("tracks");
     setTrackView(view);
+    setTrackPage(0);
     window.requestAnimationFrame(() => tracksHeading.current?.focus());
   }
 
@@ -256,24 +290,10 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
         playerToggle.current?.focus();
       }
     }}>
-      <div className="music-topbar">
-        <div className="music-breadcrumb">
-          <button className="music-icon" type="button" onClick={onBack} aria-label="Back to More"><ArrowLeft aria-hidden="true" /></button>
-          <button type="button" onClick={onBack}>More</button>
-          <ChevronRight aria-hidden="true" />
-          <strong>Music</strong>
-        </div>
-        <a className="music-service" href={spotify} target="_blank" rel="noreferrer" aria-label="Open Spotify in a new tab">
-          <span className="music-service-mark" aria-hidden="true"><i /><i /><i /></span>
-          <span>Listen on Spotify</span>
-          <ExternalLink aria-hidden="true" />
-        </a>
-      </div>
-
       <header className="music-hero">
+        {closeButton}
         <img src={art + "portrait.webp"} alt="" className="music-portrait" />
         <div className="music-hero-copy">
-          <span className="music-eyebrow">More</span>
           <h2 id="panel-title" tabIndex={-1}>Music</h2>
           <p>What I’m listening to, my favorite artists, and a few curated playlists.</p>
           <div className="music-hero-actions">
@@ -299,8 +319,14 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
         </div>
       </header>
 
-      <div className="music-dashboard">
-        <section className="music-stats" aria-labelledby="music-stats-heading">
+      <div className="music-dashboard" data-section={section}>
+        <div className="music-section-picker" role="group" aria-label="Music sections">
+          {dashboardSections.map(({ id, label }) => (
+            <button key={id} type="button" aria-pressed={section === id}
+              aria-controls={"music-section-" + id} onClick={() => setSection(id)}>{label}</button>
+          ))}
+        </div>
+        <section className="music-stats" id="music-section-stats" aria-labelledby="music-stats-heading">
           <div className="music-heading">
             <h3 id="music-stats-heading" title={sample ? "Sample listening stats" : undefined}>Listening stats</h3>
             <PeriodSelect label="Listening stats period" value={statsPeriod} onChange={setStatsPeriod} />
@@ -323,7 +349,7 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
           </div>
         </section>
 
-        <section className="music-artists" aria-labelledby="music-artists-heading">
+        <section className="music-artists" id="music-section-artists" aria-labelledby="music-artists-heading">
           <div className="music-heading">
             <h3 id="music-artists-heading">Favorite artists</h3>
             <details className="music-menu">
@@ -345,18 +371,21 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
           </ul>
         </section>
 
-        <section className="music-tracks" aria-labelledby="music-tracks-heading">
+        <section className="music-tracks" id="music-section-tracks" aria-labelledby="music-tracks-heading">
           <div className="music-heading">
             <h3 id="music-tracks-heading" ref={tracksHeading} tabIndex={-1}>{title}</h3>
             {trackView === "top"
-              ? <PeriodSelect label="Top tracks period" value={tracksPeriod} onChange={setTracksPeriod} />
+              ? <PeriodSelect label="Top tracks period" value={tracksPeriod} onChange={(period) => {
+                setTracksPeriod(period);
+                setTrackPage(0);
+              }} />
               : <button className="music-section-action" type="button" onClick={() => showTrackView("top")}>Top tracks <ArrowRight aria-hidden="true" /></button>}
           </div>
           <div className="music-card music-track-card">
-            <ol>
-              {visible.map((track, index) => (
+            <ol start={pageStart + 1} style={{ "--track-rows": tracksPerPage } as CSSProperties}>
+              {pageTracks.map((track, index) => (
                 <li key={track.id}>
-                  <span className="music-rank">{index + 1}</span>
+                  <span className="music-rank">{pageStart + index + 1}</span>
                   <button className="music-track" type="button" aria-label={"Play " + track.title + " by " + track.artist} onClick={() => start(track, visible)}>
                     <Cover track={track} />
                     <TrackName track={track} />
@@ -381,10 +410,19 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
               ))}
             </ol>
             {visible.length === 0 && <p className="music-empty">{trackView === "liked" ? "Use the heart button to save a song." : "Tracks you open here will appear in this list."}</p>}
+            {pageCount > 1 && (
+              <div className="music-track-pages" role="group" aria-label="Track pages">
+                <button className="music-icon" type="button" aria-label="Previous track page"
+                  aria-disabled={page === 0} onClick={() => setTrackPage(Math.max(0, page - 1))}><ArrowLeft aria-hidden="true" /></button>
+                <span aria-live="polite">{page + 1} / {pageCount}</span>
+                <button className="music-icon" type="button" aria-label="Next track page"
+                  aria-disabled={page === pageCount - 1} onClick={() => setTrackPage(Math.min(pageCount - 1, page + 1))}><ArrowRight aria-hidden="true" /></button>
+              </div>
+            )}
           </div>
         </section>
 
-        <section className="music-playlists" aria-labelledby="music-playlists-heading">
+        <section className="music-playlists" id="music-section-playlists" aria-labelledby="music-playlists-heading">
           <div className="music-heading">
             <h3 id="music-playlists-heading">My playlists</h3>
             <details className="music-menu">
@@ -413,7 +451,7 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
           </div>
         </section>
 
-        <section className="music-recent" aria-labelledby="music-recent-heading">
+        <section className="music-recent" id="music-section-recent" aria-labelledby="music-recent-heading">
           <div className="music-heading">
             <h3 id="music-recent-heading">Recently played</h3>
             <button className="music-section-action" type="button" onClick={() => showTrackView("history")}>View history <ArrowRight aria-hidden="true" /></button>
@@ -422,7 +460,7 @@ export default function PortfolioMusic({ onBack }: { onBack: () => void }) {
             {recent.map((track) => (
               <li key={track.id}>
                 <button type="button" aria-label={"Play " + track.title + " from recently played"} onClick={() => start(track, recent)}>
-                  <Cover track={track} wide />
+                  <Cover track={track} />
                   <span><strong>{track.title}</strong><small>{track.artist}</small></span>
                 </button>
               </li>

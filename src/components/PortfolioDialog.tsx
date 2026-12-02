@@ -5,10 +5,11 @@ import { Camera, ChevronLeft, ChevronRight, Download, FileText, X } from "lucide
 import { useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
 
 import { owner, panelTitles, photos, type Panel } from "@/data/content";
-import { isScreenPanel } from "./PortfolioHome";
+import { isScreenPanel, type ScreenPanel } from "./PortfolioHome";
 import PortfolioScreen from "./PortfolioScreen";
 
 const lensSides = Array.from({ length: 24 }, (_, index) => index);
+const pageMotionQuery = "(min-width: 761px) and (prefers-reduced-motion: no-preference)";
 
 type Props = {
   panel: Panel | null;
@@ -33,6 +34,8 @@ export default function PortfolioDialog({ panel, monitor, trigger, photoIndex, s
   const closeRef = useRef<HTMLButtonElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
+  const pageMotion = useRef<Animation | null>(null);
+  const enteringPage = useRef<ScreenPanel | null>(null);
   const photo = photos[photoIndex];
   const fullscreen = panel === "camera" || panel === "resume" || panel === "photos";
   const screenPanel = isScreenPanel(panel) ? panel : null;
@@ -44,6 +47,14 @@ export default function PortfolioDialog({ panel, monitor, trigger, photoIndex, s
       if (screenPanel) {
         dialog.scrollTop = 0;
         dialog.querySelector<HTMLElement>("#panel-title")?.focus({ preventScroll: true });
+        if (enteringPage.current === screenPanel) {
+          enteringPage.current = null;
+          pageMotion.current?.cancel();
+          pageMotion.current = dialog.querySelector(".portfolio-page")?.animate([
+            { opacity: 0, translate: "18px" },
+            { opacity: 1, translate: "none" },
+          ], { duration: 260, easing: "cubic-bezier(.2,.75,.25,1)" }) ?? null;
+        }
       }
       return;
     }
@@ -80,11 +91,18 @@ export default function PortfolioDialog({ panel, monitor, trigger, photoIndex, s
     initialFocus?.focus({ preventScroll: true });
   }, [fullscreen, monitor, panel, screenPanel, trigger]);
 
+  function cancelPageMotion() {
+    enteringPage.current = null;
+    pageMotion.current?.cancel();
+    pageMotion.current = null;
+  }
+
   async function closePanel() {
     const dialog = dialogRef.current;
     if (!dialog?.open || closing.current) return;
 
     closing.current = true;
+    cancelPageMotion();
     if (monitor && monitor.offsetWidth) positionMonitorTransition(dialog, monitor);
     // Keep the dialog mounted and modal while its opening animations run backwards.
     const animations = dialog.getAnimations({ subtree: true }).filter(animation => animation.currentTime);
@@ -94,6 +112,31 @@ export default function PortfolioDialog({ panel, monitor, trigger, photoIndex, s
     }
     dialog.close();
     onClose();
+  }
+
+  async function navigateScreen(destination: ScreenPanel) {
+    if (closing.current) return;
+    if (destination === "home" && monitor) {
+      void closePanel();
+      return;
+    }
+
+    cancelPageMotion();
+    if (destination === screenPanel) return;
+
+    const page = dialogRef.current?.querySelector(".portfolio-page");
+    if (monitor && page && window.matchMedia(pageMotionQuery).matches) {
+      const exit = page.animate([
+        { opacity: 1, translate: "none" },
+        { opacity: 0, translate: "-12px" },
+      ], { duration: 95, easing: "ease-in", fill: "forwards" });
+      pageMotion.current = exit;
+      await exit.finished.catch(() => {});
+      if (pageMotion.current !== exit) return;
+      enteringPage.current = destination;
+    }
+
+    onNavigate(destination);
   }
 
   function stepPhoto(direction: number) {
@@ -136,10 +179,7 @@ export default function PortfolioDialog({ panel, monitor, trigger, photoIndex, s
       }}
     >
       {screenPanel ? (
-        <PortfolioScreen panel={screenPanel} closeRef={closeRef} onClose={closePanel} onNavigate={(destination) => {
-          if (destination === "home" && monitor) void closePanel();
-          else onNavigate(destination);
-        }} />
+        <PortfolioScreen panel={screenPanel} closeRef={closeRef} onClose={closePanel} onNavigate={navigateScreen} />
       ) : panel === "camera" ? (
         <div className="camera-stage" onClick={(event) => {
           if (event.target === event.currentTarget) void closePanel();

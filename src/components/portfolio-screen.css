@@ -5,7 +5,9 @@
 }
 
 .portfolio-screen {
-  --portfolio-left-gutter: clamp(1rem, 5.35vw, 8rem);
+  --portfolio-sidebar-width: clamp(7rem, 11.05vw, 12.5rem);
+  --portfolio-sidebar-gap: clamp(1.25rem, 3vw, 3.5rem);
+  --portfolio-left-gutter: 0px;
   --portfolio-right-gutter: max(.75rem, .8vw);
   --portfolio-bottom-space: 3rem;
   position: relative;
@@ -15,6 +17,11 @@
   line-height: 1.5;
 }
 .portfolio-screen .portfolio-landscape { height: min(18dvh, 10rem); }
+.portfolio-screen:not([data-screen="home"]) {
+  --portfolio-sidebar-background: #0f1313;
+  --portfolio-sidebar-active: #294c24;
+}
+.portfolio-screen:is([data-screen="projects"], [data-screen="skills"], [data-screen="contact"]) > .portfolio-landscape { display: none; }
 .portfolio-screen :is(h2, h3, p, figure, ul) { margin: 0; }
 .portfolio-screen h3 { font-size: 1.25em; line-height: 1.15; }
 .portfolio-screen ul { padding: 0; list-style: none; }
@@ -35,10 +42,10 @@
 .portfolio-shell {
   position: relative;
   display: grid;
-  grid-template-columns: clamp(5.5rem, 6.6vw, 9rem) minmax(0, 1fr);
+  grid-template-columns: var(--portfolio-sidebar-width) minmax(0, 1fr);
   align-content: start;
   align-items: start;
-  gap: clamp(1rem, 1.5vw, 2rem);
+  gap: var(--portfolio-sidebar-gap);
   width: 100%;
   min-height: 100dvh;
   padding: 0 var(--portfolio-right-gutter) var(--portfolio-bottom-space) var(--portfolio-left-gutter);
@@ -50,11 +57,42 @@
 .portfolio-shell > .portfolio-navigation {
   position: sticky;
   top: 1.25rem;
-  gap: clamp(.6rem, .9vw, 1.1rem);
-  margin-top: 1.25rem;
+  gap: clamp(.25rem, min(.75vw, 1.1dvh), .75rem);
+  margin-top: clamp(1rem, min(2.5vw, 4dvh), 3rem);
+  padding-inline: clamp(.5rem, 1vw, 1.25rem);
   font-size: .875rem;
 }
-.portfolio-shell > .portfolio-navigation > button { min-height: clamp(3.75rem, 4.8vw, 6.25rem); }
+.portfolio-shell > .portfolio-navigation > button {
+  min-height: clamp(2.5rem, min(4.8vw, 7.4dvh), 4.6rem);
+  gap: .5em;
+  border-radius: .6rem;
+  padding-right: clamp(.1em, 3.1vw, 3.5rem);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 450;
+}
+.portfolio-shell > .portfolio-navigation > button:not([aria-current="page"]):hover {
+  background: var(--control-hover);
+  color: var(--ink);
+}
+.portfolio-shell > .portfolio-navigation > button[aria-current="page"] {
+  background: var(--portfolio-sidebar-active, var(--accent-soft));
+  color: var(--ink);
+}
+.portfolio-shell > .portfolio-navigation > button svg { stroke-width: 1.65; }
+
+@media (min-width: 761px) {
+  .portfolio-screen::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: var(--portfolio-sidebar-width);
+    border-right: 1px solid #8796a416;
+    background: var(--portfolio-sidebar-background, color-mix(in srgb, var(--monitor-background), #000 14%));
+    pointer-events: none;
+    content: "";
+  }
+}
 .portfolio-screen-close {
   position: absolute;
   z-index: 2;
@@ -295,10 +333,6 @@
 }
 .portfolio-contact-note .portfolio-art { height: 3.2em; }
 
-@media (max-width: 1260px) {
-  .portfolio-screen { --portfolio-left-gutter: clamp(.75rem, 2.8vw, 3rem); }
-}
-
 @media (max-width: 1150px) {
   .portfolio-contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portfolio-contact-art { display: none; }
@@ -315,12 +349,18 @@
     z-index: 1;
     top: 0;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: .3rem;
+    gap: .15rem;
     margin-top: 0;
+    padding-inline: 0;
     padding-block: .35rem;
-    background: var(--monitor-background);
+    background: var(--portfolio-sidebar-background, var(--monitor-background));
   }
-  .portfolio-shell > .portfolio-navigation > button { min-height: 3.2rem; font-size: clamp(.7rem, 2.65vw, .9rem); }
+  .portfolio-screen[data-hobby] .portfolio-navigation { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .portfolio-shell > .portfolio-navigation > button {
+    min-height: 2.8rem;
+    padding-right: .1em;
+    font-size: clamp(.64rem, 1.8vw, .85rem);
+  }
   .portfolio-screen .portfolio-home { --portrait-size: min(68vw, 16rem); --home-gap: 1.15rem; }
   .portfolio-screen .portfolio-home-hero { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .portfolio-screen .portfolio-home-copy { max-width: 30rem; margin: 0 auto; }
