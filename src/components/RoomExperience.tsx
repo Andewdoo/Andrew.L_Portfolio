@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import type { Panel } from "@/data/content";
 import DeskViewport from "./DeskViewport";
@@ -18,10 +19,13 @@ function subscribeToLayout(onChange: () => void) {
 function isDesktopLayout() { return !window.matchMedia(phoneQuery).matches; }
 function initialAnimation() { return false; }
 
-export default function RoomExperience() {
+export default function RoomExperience({ openProjects = false }: { openProjects?: boolean }) {
+  const router = useRouter();
   const animateDesk = useSyncExternalStore(subscribeToLayout, isDesktopLayout, initialAnimation);
   const trigger = useRef<HTMLElement>(null);
-  const [launch, setLaunch] = useState<{ panel: Panel; monitor: HTMLElement | null } | null>(null);
+  const [launch, setLaunch] = useState<{ panel: Panel; monitor: HTMLElement | null } | null>(
+    openProjects ? { panel: "projects", monitor: null } : null,
+  );
   const [photoIndex, setPhotoIndex] = useState(0);
   const openPanel = useCallback((panel: Panel, element: HTMLElement, monitor: HTMLElement | null = null) => {
     trigger.current = element;
@@ -34,6 +38,10 @@ export default function RoomExperience() {
     <PortfolioDialog panel={launch?.panel ?? null} monitor={launch?.monitor ?? null} trigger={trigger}
       photoIndex={photoIndex} setPhotoIndex={setPhotoIndex}
       onNavigate={(panel) => setLaunch((current) => current && { ...current, panel })}
-      onClose={() => { setLaunch(null); trigger.current?.focus({ preventScroll: true }); }} />
+      onClose={() => {
+        setLaunch(null);
+        if (openProjects) router.replace("/");
+        trigger.current?.focus({ preventScroll: true });
+      }} />
   </>;
 }

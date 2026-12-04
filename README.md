@@ -27,3 +27,5 @@ Run `node blender/desktop_wallpaper.mjs` to regenerate the iPhone launcher wallp
 ## Edit portfolio content
 
 `src/data/content.ts` stores project details, photos, skills and contact links. Replace `public/Andrew-Liu-Resume.pdf` and its preview together. `src/components/MonitorDesktop.tsx` implements the computer apps, and `src/components/DeskViewport.tsx` positions the interactive objects in the scene.
+
+The Technical Skills badges use published logos stored in `public/images/skills`. Sources include [Devicon v2.16.0](https://github.com/devicons/devicon/tree/v2.16.0), [Celery’s documentation](https://docs.celeryq.dev/en/stable/), [LangChain’s documentation assets](https://github.com/langchain-ai/docs/tree/main/src/images/brand), and [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WebSocket_colored_logo.svg). The [Lua logo](https://www.lua.org/images/) was designed by Alexandre Nakonechnyj.

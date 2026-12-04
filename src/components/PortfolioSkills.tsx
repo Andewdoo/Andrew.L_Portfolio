@@ -1,4 +1,4 @@
-import { Database, Layers3, MoonStar, Network } from "lucide-react";
+import { Database, Layers3, Network } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { engineeringFocus, panelTitles, skillGroups } from "@/data/content";
@@ -132,43 +132,41 @@ const focusIcons = {
   "Retrieval-augmented generation (RAG)": Database,
 };
 
-// Column positions in the technology icon strip, counted from the left.
 type Technology = (typeof skillGroups)[number]["items"][number];
 
-const technologyIcons: Record<Exclude<Technology, "Lua">, number> = {
-  TypeScript: 0,
-  JavaScript: 1,
-  Python: 2,
-  SQL: 3,
-  "C/C++": 4,
-  "HTML/CSS": 5,
-  MATLAB: 6,
-  React: 7,
-  "Next.js": 8,
-  "Node.js": 9,
-  FastAPI: 10,
-  SQLAlchemy: 11,
-  Celery: 12,
-  "REST APIs": 13,
-  WebSockets: 14,
-  PostgreSQL: 15,
-  MongoDB: 16,
-  "AWS (EC2, S3)": 17,
-  Docker: 18,
-  pgvector: 19,
-  Redis: 20,
-  Git: 21,
-  "GitHub CI/CD": 22,
-  pytest: 23,
-  LangGraph: 24,
-  LangChain: 25,
+const technologyLogos: Record<Technology, readonly string[]> = {
+  TypeScript: ["typescript.svg"],
+  JavaScript: ["javascript.svg"],
+  Python: ["python.svg"],
+  SQL: [],
+  "C/C++": ["c.svg", "cplusplus.svg"],
+  "HTML/CSS": ["html5.svg", "css3.svg"],
+  MATLAB: ["matlab.svg"],
+  Lua: ["lua.svg"],
+  React: ["react.svg"],
+  "Next.js": ["nextjs.svg"],
+  "Node.js": ["nodejs.svg"],
+  FastAPI: ["fastapi.svg"],
+  SQLAlchemy: ["sqlalchemy.svg"],
+  Celery: ["celery.png"],
+  "REST APIs": [],
+  WebSockets: ["websocket.svg"],
+  PostgreSQL: ["postgresql.svg"],
+  MongoDB: ["mongodb.svg"],
+  "AWS (EC2, S3)": ["aws.svg"],
+  Docker: ["docker.png"],
+  pgvector: [],
+  Redis: ["redis.svg"],
+  Git: ["git.svg"],
+  "GitHub CI/CD": ["github.png"],
+  pytest: ["pytest.svg"],
+  LangGraph: ["langgraph.png"],
+  LangChain: ["langchain.png"],
 };
-
-const lastIconColumn = Object.keys(technologyIcons).length - 1;
 
 export default function PortfolioSkills() {
   return (
-    <div className="portfolio-skills">
+    <>
       <div className="portfolio-skills-code" aria-hidden="true">
         {backgroundCode.map((source) => (
           <pre key={source.slice(0, source.indexOf("\n"))}>
@@ -179,50 +177,47 @@ export default function PortfolioSkills() {
         ))}
       </div>
       <header className="portfolio-skills-hero">
-        <span aria-hidden="true">Skills</span>
         <h2 id="panel-title" tabIndex={-1}>{panelTitles.skills}</h2>
-        <p>Technology, systems, and AI — with an engineering focus.</p>
       </header>
-      <section className="portfolio-skills-section" aria-labelledby="engineering-focus-heading">
-        <h3 id="engineering-focus-heading">Engineering focus</h3>
-        <div className="portfolio-focus-grid">
+      <div className="portfolio-skills-content">
+        <ul className="portfolio-focus-grid" aria-label="Engineering focus" role="list">
           {engineeringFocus.map(({ title, description }) => {
             const Icon = focusIcons[title];
+
             return (
-              <article key={title} className="portfolio-skill-card portfolio-focus-card">
+              <li key={title} className="portfolio-skill-card portfolio-focus-card">
                 <span className="portfolio-focus-icon" aria-hidden="true"><Icon /></span>
                 <div className="portfolio-focus-copy">
-                  <h4>{title}</h4>
+                  <strong>{title}</strong>
                   <p>{description}</p>
                 </div>
-              </article>
+              </li>
             );
           })}
-        </div>
-      </section>
-      <section className="portfolio-skills-section" aria-labelledby="technical-skills-heading">
-        <h3 id="technical-skills-heading">Technical skills</h3>
+        </ul>
         <div className="portfolio-skills-grid">
           {skillGroups.map(({ title, items }) => (
-            <section key={title} className="portfolio-skill-card portfolio-skill-group" data-languages={title === "Languages" || undefined}>
-              <h4>{title}</h4>
-              <ul className="portfolio-skill-badges" role="list">
-                {items.map((item) => (
-                  <li key={item}>
-                    {item === "Lua" ? (
-                      <MoonStar className="portfolio-skill-badge-icon portfolio-skill-badge-icon--lua" aria-hidden="true" />
-                    ) : (
-                      <span className="portfolio-skill-badge-icon" aria-hidden="true"
-                        style={{ backgroundPositionX: `${technologyIcons[item] / lastIconColumn * 100}%` }} />
-                    )}
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <ul key={title} className="portfolio-skill-card portfolio-skill-badges" aria-label={title} role="list">
+              {items.map((item) => (
+                <li key={item}>
+                  {technologyLogos[item].map((logo) => (
+                    <img
+                      key={logo}
+                      className="portfolio-skill-badge-icon"
+                      src={`/images/skills/${logo}`}
+                      width={24}
+                      height={24}
+                      alt=""
+                      draggable={false}
+                    />
+                  ))}
+                  {item}
+                </li>
+              ))}
+            </ul>
           ))}
         </div>
-      </section>
-    </div>
+      </div>
+    </>
   );
 }

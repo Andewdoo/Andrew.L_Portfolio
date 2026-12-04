@@ -285,6 +285,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .project-page p { margin: 0; color: var(--muted); }
 .project-page a { color: var(--accent); text-underline-offset: .16em; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .project-route > :is(article, .project-page, .portfolio-dialog--screen[open]) {
+    animation: panel-appear .26s cubic-bezier(.2, .75, .25, 1) both;
+  }
+}
+
 .tag-list { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 0; padding: 0; list-style: none; }
 .tag-list li {
   border: 1px solid var(--line);

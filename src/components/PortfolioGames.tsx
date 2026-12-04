@@ -15,6 +15,7 @@ const library = [
   },
   {
     id: "fortnite", name: "Fortnite", mark: "F", category: "Battle Royale",
+    artwork: "fortnite-season-4.webp",
     result: "Diamond 2", resultLabel: "Current Rank", RankIcon: Gem,
     playingFor: "~8 years",
     highlight: "My childhood game that I still play to this day with my friends, many of my best and funniest childhood memories were on this game",
@@ -59,11 +60,12 @@ function GameDetail({ game, titleRef, onClose }: {
   onClose: () => void;
 }) {
   const valorant = game.id === "valorant";
+  const artwork = "artwork" in game ? game.artwork : `${valorant ? "valorant-detail" : game.id}.webp`;
 
   return (
     <section className="games-detail" id="games-detail" data-game={game.id} aria-labelledby="games-detail-title">
       <div className="games-detail-art">
-        <Image src={art + (valorant ? "valorant-detail" : game.id) + ".webp"} alt="" fill sizes="(max-width: 760px) 95vw, 56vw" unoptimized />
+        <Image src={art + artwork} alt="" fill sizes="(max-width: 760px) 95vw, 56vw" unoptimized />
       </div>
       <div className="games-detail-content">
         <button className="games-detail-back" type="button" onClick={onClose}>
@@ -133,7 +135,13 @@ export default function PortfolioGames() {
               onClick={() => selected === game ? closeGame() : openGame(game)}
             >
               <span className="games-card-art">
-                <Image src={art + game.id + "-card.webp"} alt="" fill sizes="(max-width: 760px) 48vw, 18vw" unoptimized />
+                <Image
+                  src={art + ("artwork" in game ? game.artwork : `${game.id}-card-hd.webp`)}
+                  alt=""
+                  fill
+                  sizes="(max-width: 530px) 11rem, (max-width: 760px) 12rem, 20vw"
+                  quality={90}
+                />
               </span>
               <GameMark game={game} />
               <strong>{game.name}</strong>

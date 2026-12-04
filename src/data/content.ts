@@ -3,6 +3,7 @@ export const owner = {
   role: "Software Engineer",
   intro: "I build full-stack software with a focus on learning and making AI research easier to verify.",
   email: "ahanliu0311@gmail.com",
+  phone: "647-268-6367",
   github: "https://github.com/Andewdoo",
   linkedin: "https://www.linkedin.com/in/andrew-liu-13099336a",
   resume: "/Andrew-Liu-Resume.pdf",
@@ -33,36 +34,42 @@ export type Panel = keyof typeof panelTitles;
 
 export const pitwallProject = {
   title: "Pitwall",
-  summary: "Coming soon.",
+  summary: "A real-time race-strategy simulator where three AI pit crews make calls, adapt to conditions, and leave a replayable decision trail.",
   href: "/projects/pitwall",
   art: "pitwall-red",
 } as const;
 
+export const elaraProject = {
+  title: "Elara.ai",
+  featured: true,
+  art: "evidence",
+  summary: "A claim verification workspace that turns retrieved evidence into a report with traceable citations.",
+  contribution: "I designed the verification pipeline to preserve sources, flag insufficient evidence, and audit citations.",
+  stack: ["Next.js", "FastAPI", "pgvector", "Celery", "Redis"],
+  image: "/images/elara-report-ui-cropped.png",
+  alt: "Elara.ai report showing an evidence-based assessment and source citations",
+  href: "/projects/elara-ai",
+  demo: "https://elara-ai-web.vercel.app/",
+  code: "https://github.com/Andewdoo/Elara.ai",
+} as const;
+
+export const devlifyProject = {
+  title: "Devlify",
+  art: "tutor-blue",
+  summary: "An AI learning workspace with subject-specific tutors, file analysis, and saved conversations.",
+  contribution: "I built the tutoring interface and a FastAPI backend that saves each learner’s chat history.",
+  stack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL"],
+  image: "/images/devlify-workspace-preview.png",
+  alt: "Devlify learning workspace with subject navigation and a chat composer",
+  href: "/projects/devlify",
+  demo: "https://devlify-eight.vercel.app/",
+  code: "https://github.com/Andewdoo/Devlify",
+} as const;
+
 export const projects = [
-  {
-    title: "Elara.ai",
-    featured: true,
-    art: "evidence",
-    summary: "A claim verification workspace that turns retrieved evidence into a report with traceable citations.",
-    contribution: "I designed the verification pipeline to preserve sources, flag insufficient evidence, and audit citations.",
-    stack: ["Next.js", "FastAPI", "pgvector", "Celery", "Redis"],
-    image: "/images/elara-report-ui-cropped.png",
-    alt: "Elara.ai report showing an evidence-based assessment and source citations",
-    demo: "https://elara-ai-web.vercel.app/",
-    code: "https://github.com/Andewdoo/Elara.ai",
-  },
-  {
-    title: "Devlify",
-    art: "tutor-blue",
-    summary: "An AI learning workspace with subject-specific tutors, file analysis, and saved conversations.",
-    contribution: "I built the tutoring interface and a FastAPI backend that saves each learner’s chat history.",
-    stack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL"],
-    image: "/images/devlify-workspace-preview.png",
-    alt: "Devlify learning workspace with subject navigation and a chat composer",
-    demo: "https://devlify-eight.vercel.app/",
-    code: "https://github.com/Andewdoo/Devlify",
-  },
+  elaraProject,
   pitwallProject,
+  devlifyProject,
   {
     title: "Bullion",
     summary: "Coming Soon",

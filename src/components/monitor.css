@@ -37,6 +37,10 @@
   --control-hover: #343d3b;
 }
 
+.portfolio-dialog--screen:has(.portfolio-screen[data-screen="skills"]) {
+  --monitor-background: #171717;
+}
+
 .portfolio-dialog--monitor .portfolio-landscape { display: none; }
 
 .portfolio-landscape {

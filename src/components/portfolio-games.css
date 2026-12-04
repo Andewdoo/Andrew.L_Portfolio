@@ -290,6 +290,7 @@
   mask-image: linear-gradient(90deg, transparent, #000 31%, #000 82%, transparent);
 }
 .games-detail-art img { object-fit: cover; object-position: center; opacity: .7; }
+.games-detail[data-game="fortnite"] .games-detail-art img { object-position: center top; }
 .games-detail[data-game="valorant"] .games-detail-art { inset: 0 4.5% 0 39%; }
 .games-detail[data-game="valorant"] .games-detail-art img { opacity: .95; }
 

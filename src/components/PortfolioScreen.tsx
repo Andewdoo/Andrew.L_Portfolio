@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowUpRight, Github, Linkedin, Mail, MessageSquare, Send, Sparkles, UserRound, X,
+  Github, Linkedin, Mail, Phone, Send, Sparkles, X,
 } from "lucide-react";
 import type { FormEvent, ReactNode, RefObject } from "react";
 
@@ -25,6 +25,8 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
 function ProjectCard({ project }: { project: Project }) {
   const art = "art" in project ? project.art : undefined;
   const featured = "featured" in project && project.featured;
+  const projectPage = "href" in project ? project.href : undefined;
+  const externalLinks = "demo" in project ? project : undefined;
 
   return (
     <article className="portfolio-cut portfolio-project">
@@ -43,17 +45,22 @@ function ProjectCard({ project }: { project: Project }) {
           {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
         </ul>}
       </div>
-      {("href" in project || "demo" in project) && <div className="portfolio-project-actions">
-        {"href" in project ? (
-          <Link className="portfolio-cut portfolio-action" href={project.href} aria-label={"View " + project.title}>
-            <span className="portfolio-play" aria-hidden="true" /> View Project
+      {(projectPage || externalLinks) && <div className="portfolio-project-actions">
+        {projectPage && (
+          <Link className="portfolio-cut portfolio-action" href={projectPage}
+            aria-label={externalLinks ? "View Case Study for " + project.title : "View Project " + project.title}>
+            {externalLinks ? "View Case Study" : (
+              <><span className="portfolio-play" aria-hidden="true" /> View Project</>
+            )}
           </Link>
-        ) : (
+        )}
+        {externalLinks && (
           <>
-            <a className="portfolio-cut portfolio-action" href={project.demo} target="_blank" rel="noreferrer" aria-label={"Open " + project.title + " live demo"}>
+            <a className={projectPage ? "portfolio-project-link" : "portfolio-cut portfolio-action"}
+              href={externalLinks.demo} target="_blank" rel="noreferrer" aria-label={"Open " + project.title + " live demo"}>
               <span className="portfolio-play" aria-hidden="true" /> Live Demo
             </a>
-            <a className="portfolio-source" href={project.code} target="_blank" rel="noreferrer" aria-label={"View " + project.title + " source code"}>
+            <a className="portfolio-project-link" href={externalLinks.code} target="_blank" rel="noreferrer" aria-label={"View " + project.title + " source code"}>
               <Github aria-hidden="true" /> Source Code
             </a>
           </>
@@ -71,6 +78,15 @@ function ProjectsScreen() {
   );
 }
 
+function ContactHero() {
+  return (
+    <header className="portfolio-hero portfolio-contact-hero">
+      <h2 id="panel-title" tabIndex={-1}>{panelTitles.contact}</h2>
+      <Art name="writing-black" />
+    </header>
+  );
+}
+
 function ContactScreen() {
   function openDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,40 +97,48 @@ function ContactScreen() {
   }
 
   return (
-    <>
-      <div className="portfolio-contact-grid">
-        <div className="portfolio-cut portfolio-contact-art"><Art name="writing-black" /></div>
-        <Card className="portfolio-compose">
-          <form onSubmit={openDraft} aria-label="Write Andrew an email">
+    <div className="portfolio-contact-grid">
+      <Card className="portfolio-direct">
+        <h3>Direct contact</h3>
+        <address>
+          <a href={"mailto:" + owner.email}>
+            <Mail aria-hidden="true" />
+            <span><span>Email</span>{owner.email}</span>
+          </a>
+          <a href={"tel:+1" + owner.phone.replaceAll("-", "")}>
+            <Phone aria-hidden="true" />
+            <span><span>Phone</span>{owner.phone}</span>
+          </a>
+        </address>
+        <div className="portfolio-contact-socials">
+          <a href={owner.github} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
+          <a href={owner.linkedin} target="_blank" rel="noreferrer"><Linkedin aria-hidden="true" /> LinkedIn</a>
+        </div>
+      </Card>
+      <Card className="portfolio-compose">
+        <h3 id="contact-compose-title">Write a message</h3>
+        <form onSubmit={openDraft} aria-labelledby="contact-compose-title">
+          <div className="portfolio-compose-fields">
             <label>
-              <UserRound aria-hidden="true" /><span className="portfolio-sr">Your name</span>
-              <input name="name" autoComplete="name" placeholder="Your name" required maxLength={100} />
+              Your name
+              <input name="name" autoComplete="name" required maxLength={100} />
             </label>
             <label>
-              <Mail aria-hidden="true" /><span className="portfolio-sr">Your email</span>
-              <input name="email" type="email" autoComplete="email" placeholder="Your email" required maxLength={254} />
+              Your email
+              <input name="email" type="email" autoComplete="email" required maxLength={254} />
             </label>
-            <label>
-              <MessageSquare aria-hidden="true" /><span className="portfolio-sr">Your message</span>
-              <textarea name="message" placeholder="Your message…" required rows={4} maxLength={1200} />
-            </label>
-            <div className="portfolio-submit">
-              <button type="submit" className="portfolio-cut portfolio-action"><Send aria-hidden="true" /> Open Email Draft</button>
-              <p>Opens in your email app.</p>
-            </div>
-          </form>
-        </Card>
-        <Card className="portfolio-direct">
-          <h3><Mail aria-hidden="true" /> Direct Contact</h3>
-          <address>
-            <a href={"mailto:" + owner.email}><Mail aria-hidden="true" /><span>{owner.email}</span></a>
-            <a href={owner.github} target="_blank" rel="noreferrer"><Github aria-hidden="true" /><span>GitHub</span><ArrowUpRight aria-hidden="true" /></a>
-            <a href={owner.linkedin} target="_blank" rel="noreferrer"><Linkedin aria-hidden="true" /><span>LinkedIn</span><ArrowUpRight aria-hidden="true" /></a>
-          </address>
-          <p className="portfolio-contact-note"><Art name="laptop" /> <span>Get in touch about projects, software engineering, or AI.</span></p>
-        </Card>
-      </div>
-    </>
+          </div>
+          <label>
+            Your message
+            <textarea name="message" required rows={5} maxLength={1200} />
+          </label>
+          <div className="portfolio-submit">
+            <button type="submit" className="portfolio-cut portfolio-action"><Send aria-hidden="true" /> Open Email Draft</button>
+            <p>Opens in your email app.</p>
+          </div>
+        </form>
+      </Card>
+    </div>
   );
 }
 
@@ -148,7 +172,9 @@ export default function PortfolioScreen({ panel, closeRef, onClose, onNavigate }
             <PortfolioInterests panel={panel} onNavigate={onNavigate} />
           ) : Screen ? (
             <>
-              <header className="portfolio-hero"><h2 id="panel-title" tabIndex={-1}>{panelTitles[panel]}</h2></header>
+              {panel === "contact" ? <ContactHero /> : (
+                <header className="portfolio-hero"><h2 id="panel-title" tabIndex={-1}>{panelTitles[panel]}</h2></header>
+              )}
               <div className="portfolio-content"><Screen /></div>
             </>
           ) : <PortfolioHome inDialog onSelect={onNavigate} />}
