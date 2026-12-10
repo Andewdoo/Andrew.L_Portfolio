@@ -116,7 +116,7 @@ export default function PortfolioDialog({ panel, monitor, trigger, photoIndex, s
 
   async function navigateScreen(destination: ScreenPanel) {
     if (closing.current) return;
-    if (destination === "home" && monitor) {
+    if (destination === "home") {
       void closePanel();
       return;
     }

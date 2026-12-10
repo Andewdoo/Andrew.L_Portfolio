@@ -35,8 +35,11 @@ export type Panel = keyof typeof panelTitles;
 export const pitwallProject = {
   title: "Pitwall",
   summary: "A real-time race-strategy simulator where three AI pit crews make calls, adapt to conditions, and leave a replayable decision trail.",
+  contribution: "I built the race engine, crew orchestration, replay journal and live telemetry dashboard.",
+  stack: ["Python", "FastAPI", "React", "TypeScript", "DeepSeek", "SQLite"],
   href: "/projects/pitwall",
   art: "pitwall-red",
+  code: "https://github.com/Andewdoo/PITWALL",
 } as const;
 
 export const elaraProject = {
@@ -45,7 +48,7 @@ export const elaraProject = {
   art: "evidence",
   summary: "A claim verification workspace that turns retrieved evidence into a report with traceable citations.",
   contribution: "I designed the verification pipeline to preserve sources, flag insufficient evidence, and audit citations.",
-  stack: ["Next.js", "FastAPI", "pgvector", "Celery", "Redis"],
+  stack: ["Next.js", "FastAPI", "pgvector", "Celery", "Redis", "AWS EC2", "AWS S3"],
   image: "/images/elara-report-ui-cropped.png",
   alt: "Elara.ai report showing an evidence-based assessment and source citations",
   href: "/projects/elara-ai",
@@ -67,8 +70,8 @@ export const devlifyProject = {
 } as const;
 
 export const projects = [
-  elaraProject,
   pitwallProject,
+  elaraProject,
   devlifyProject,
   {
     title: "Bullion",
@@ -88,7 +91,7 @@ export const skillGroups = [
   { title: "Languages", items: ["TypeScript", "JavaScript", "Python", "SQL", "C/C++", "HTML/CSS", "MATLAB", "Lua"] },
   { title: "Frontend & backend", items: ["React", "Next.js", "Node.js", "FastAPI", "SQLAlchemy", "Celery", "REST APIs", "WebSockets"] },
   { title: "Data & infrastructure", items: ["PostgreSQL", "MongoDB", "AWS (EC2, S3)", "Docker", "pgvector", "Redis"] },
-  { title: "AI & tools", items: ["Git", "GitHub CI/CD", "pytest", "LangGraph", "LangChain"] },
+  { title: "AI & tooling", items: ["Git", "GitHub CI/CD", "pytest", "LangGraph", "LangChain"] },
 ] as const;
 
 export const engineeringFocus = [

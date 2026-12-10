@@ -164,10 +164,16 @@
   row-gap: .65em;
   padding: clamp(.75rem, 1.2vw, 1.25rem);
 }
-@media (min-width: 761px) {
-  .portfolio-project-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .portfolio-project { grid-column: span 2; }
-  .portfolio-project:nth-child(-n + 2) { grid-column: span 3; }
+.portfolio-project[data-wide] { grid-column: 1 / -1; }
+@media (min-width: 581px) {
+  .portfolio-project[data-wide] {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(1rem, 2.3vw, 2.5rem);
+    min-height: clamp(11rem, 25dvh, 18rem);
+  }
+  .portfolio-project[data-wide] .portfolio-project-art { grid-row: 1 / -1; }
+  .portfolio-project[data-wide] .portfolio-project-actions { align-self: start; justify-content: flex-start; }
 }
 .portfolio-project-art {
   --fill: radial-gradient(ellipse at 50% 90%, var(--project-art-wash, var(--accent-soft)), var(--bg) 85%);
@@ -385,7 +391,6 @@
   .portfolio-page { padding-top: 0; }
   .portfolio-screen[data-screen="projects"] .portfolio-shell { grid-template-rows: auto minmax(min-content, 1fr); }
   .portfolio-screen[data-screen="contact"] .portfolio-shell { grid-template-rows: auto minmax(min-content, 1fr); }
-  .portfolio-project:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .portfolio-shell > .portfolio-navigation {
     z-index: 1;
     top: 0;

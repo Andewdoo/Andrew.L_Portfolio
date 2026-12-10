@@ -1,4 +1,3 @@
-import { Database, Layers3, Network } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { engineeringFocus, panelTitles, skillGroups } from "@/data/content";
@@ -126,10 +125,19 @@ function highlightLine(line: string) {
   return parts;
 }
 
-const focusIcons = {
-  "Full-stack development": Layers3,
-  "Agentic orchestration": Network,
-  "Retrieval-augmented generation (RAG)": Database,
+const focusDetails = {
+  "Full-stack development": {
+    steps: ["Client", "API", "Database"],
+    topics: "Web applications · System design",
+  },
+  "Agentic orchestration": {
+    steps: ["Orchestrator", "Agents", "Workers"],
+    topics: "Task queues · Agent systems",
+  },
+  "Retrieval-augmented generation (RAG)": {
+    steps: ["Embed", "Retrieve", "Generate"],
+    topics: "Vector search · Data pipelines",
+  },
 };
 
 type Technology = (typeof skillGroups)[number]["items"][number];
@@ -178,45 +186,62 @@ export default function PortfolioSkills() {
       </div>
       <header className="portfolio-skills-hero">
         <h2 id="panel-title" tabIndex={-1}>{panelTitles.skills}</h2>
+        <p className="portfolio-skills-intro">My technical toolkit and areas of specialization.</p>
       </header>
       <div className="portfolio-skills-content">
-        <ul className="portfolio-focus-grid" aria-label="Engineering focus" role="list">
-          {engineeringFocus.map(({ title, description }) => {
-            const Icon = focusIcons[title];
+        <section className="portfolio-skills-section" aria-labelledby="skills-focus">
+          <h3 id="skills-focus">Focus</h3>
+          <ul className="portfolio-focus-grid" role="list">
+            {engineeringFocus.map(({ title, description }) => {
+              const { steps, topics } = focusDetails[title];
 
-            return (
-              <li key={title} className="portfolio-skill-card portfolio-focus-card">
-                <span className="portfolio-focus-icon" aria-hidden="true"><Icon /></span>
-                <div className="portfolio-focus-copy">
-                  <strong>{title}</strong>
-                  <p>{description}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="portfolio-skills-grid">
-          {skillGroups.map(({ title, items }) => (
-            <ul key={title} className="portfolio-skill-card portfolio-skill-badges" aria-label={title} role="list">
-              {items.map((item) => (
-                <li key={item}>
-                  {technologyLogos[item].map((logo) => (
-                    <img
-                      key={logo}
-                      className="portfolio-skill-badge-icon"
-                      src={`/images/skills/${logo}`}
-                      width={24}
-                      height={24}
-                      alt=""
-                      draggable={false}
-                    />
-                  ))}
-                  {item}
+              return (
+                <li key={title} className="portfolio-skill-card portfolio-focus-card">
+                  <div className="portfolio-focus-copy">
+                    <h4>{title}</h4>
+                    <p>{description}</p>
+                  </div>
+                  <ol className="portfolio-focus-flow" aria-label={`${title} workflow`}>
+                    {steps.map((step) => <li key={step}>{step}</li>)}
+                  </ol>
+                  <p className="portfolio-focus-topics">{topics}</p>
                 </li>
-              ))}
-            </ul>
-          ))}
-        </div>
+              );
+            })}
+          </ul>
+        </section>
+        <section className="portfolio-skills-section" aria-labelledby="skills-technical">
+          <h3 id="skills-technical">Technicals</h3>
+          <div className="portfolio-skills-grid">
+            {skillGroups.map(({ title, items }, index) => {
+              const headingId = `skill-group-${index}`;
+
+              return (
+                <section key={title} className="portfolio-skill-group">
+                  <h4 id={headingId}>{title}</h4>
+                  <ul className="portfolio-skill-list" aria-labelledby={headingId} role="list">
+                    {items.map((item) => (
+                      <li key={item}>
+                        {technologyLogos[item].map((logo) => (
+                          <img
+                            key={logo}
+                            className="portfolio-skill-logo"
+                            src={`/images/skills/${logo}`}
+                            width={24}
+                            height={24}
+                            alt=""
+                            draggable={false}
+                          />
+                        ))}
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
+        </section>
       </div>
     </>
   );

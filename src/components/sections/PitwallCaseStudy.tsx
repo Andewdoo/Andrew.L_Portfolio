@@ -1,17 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, CircuitBoard, CloudRain, Flag, Gauge, Radio } from "lucide-react";
+import { ArrowDown, ArrowLeft, CircuitBoard, CloudRain, Github, Gauge } from "lucide-react";
 
 import { owner, pitwallProject } from "@/data/content";
 
 import styles from "./PitwallCaseStudy.module.css";
 
 const sections = [
-  { id: "inspiration", name: "Inspiration" },
-  { id: "system", name: "How it works" },
+  { id: "inspiration", name: "Overview" },
+  { id: "system", name: "Architecture" },
+  { id: "stack", name: "Tech stack" },
   { id: "race-replay", name: "Race walkthrough" },
-  { id: "build", name: "Build & challenges" },
+  { id: "build", name: "Engineering challenges" },
   { id: "results", name: "Results" },
 ];
 
@@ -40,10 +41,17 @@ const crews = [
 ];
 
 const raceLoop = [
-  { title: "Capture an observation", copy: "The Python engine owns the race clock, weather, wear and incidents. An event captures a timestamped, team-scoped view." },
-  { title: "Deliberate in parallel", copy: "Relevant specialists propose actions. The crew shares conflicting evidence in a bounded exchange and records any revisions." },
-  { title: "Validate the race order", copy: "The Commander selects a typed order. Race control rechecks freshness, current conditions and legality before the engine applies it." },
-  { title: "Journal the outcome", copy: "SQLite records observations, arrivals, applied orders and effects. FastAPI streams committed state to React over WebSocket, with REST for setup and history." },
+  { title: "Capture race state", copy: "Weather changes and condition thresholds trigger team-specific observations. Each immutable observation identifies the round, team, trigger and active race time." },
+  { title: "Deliberate in parallel", copy: "I route each event to relevant specialists. They propose typed actions, challenge conflicting advice with evidence and can revise before the Commander chooses an order." },
+  { title: "Apply a legal order", copy: "A single engine boundary sequences arrivals. It verifies the observation, crew configuration and current race state before applying a pit plan or pace change." },
+  { title: "Commit and broadcast", copy: "SQLite records elapsed clock inputs and decision outcomes. FastAPI sends committed snapshots over WebSocket. React uses the server sequence to keep updates in order." },
+];
+
+const stack = [
+  { area: "Dashboard", tools: "React · TypeScript · Vite · SVG", purpose: "I drew Canopy Circuit in SVG and built a live broadcast with synchronized telemetry, radio, and decision inspection." },
+  { area: "Simulation & transport", tools: "Python 3.12 · FastAPI · Pydantic · WebSocket", purpose: "Python advances the simulation and runs the crews. Pydantic validates typed payloads, WebSocket carries live state, and REST handles controls and saved history." },
+  { area: "Agent reasoning", tools: "DeepSeek · HTTPX · FakeLLM", purpose: "I built event routing, crew deliberation and command selection in Python. HTTPX calls DeepSeek, and scripted FakeLLM responses exercise the same decision path offline." },
+  { area: "Storage & testing", tools: "SQLite · SQLAlchemy · pytest · Vitest · Playwright", purpose: "SQLite stores race journals and replay checkpoints. I tested mechanics, delayed provider responses, browser behavior and replay against recorded state." },
 ];
 
 const milestones = [
@@ -56,22 +64,22 @@ const milestones = [
 const challenges = [
   {
     title: "Slow replies could arrive after the decision had changed.",
-    fix: "Give each crew independent work, cancel superseded requests, and recheck the observation and authority revision when an order returns.",
+    fix: "I gave each team its own queue, canceled superseded inference and checked the observation and crew configuration again when an order returned.",
     evidence: "A delayed-provider browser test showed cars moving and another crew completing work while Team A was still waiting.",
   },
   {
     title: "Routine calls exhausted the live request budget.",
-    fix: "Reserve capacity for decisive events and round reviews. Use local guidance for routine triggers and give each team up to three concurrent requests.",
+    fix: "I reserved capacity for decisive events and round reviews, used local guidance on routine triggers, and allowed up to three concurrent requests per team under a shared cap.",
     evidence: "The first live attempt reached its 500-call ceiling in Round 3. The December 3 browser run classified all three rounds with 325 attempts.",
   },
   {
     title: "A convincing radio message could get the numbers wrong.",
-    fix: "Compute pit costs from the engine’s service rules. Validate model replies against typed directives and allow one correction within the original deadline.",
+    fix: "I computed pit costs from engine rules and validated model replies against typed directives. A malformed reply could receive one correction within its original eight-second deadline.",
     evidence: "An early reply described a combined stop as about eight seconds even though the engine measured 14. Shorter reply instructions later cut overlong-summary errors from 59 to zero across two recorded runs.",
   },
   {
     title: "A seed alone could not reproduce live timing.",
-    fix: "Journal elapsed inputs and the order of accepted decisions. Replay applies that history through the versioned engine without contacting a model.",
+    fix: "I recorded elapsed clock inputs and the order in which race decisions took effect. Replay feeds those records through the versioned engine with the model provider disabled.",
     evidence: "All 5,254 checkpoints matched in the December 3 replay. The same race reopened in the browser with its recorded weight changes.",
   },
 ];
@@ -108,37 +116,42 @@ export function PitwallCaseStudy() {
       <main id="pitwall-main" tabIndex={-1}>
         <section className={styles.hero} aria-labelledby="pitwall-title">
           <div className={styles.shell}>
-            <div className={styles.heroGrid}>
-              <header className={styles.heroCopy}>
-                <p className={styles.label}><Flag aria-hidden="true" /> Real-time AI race strategy</p>
+            <header className={styles.heroGrid}>
+              <div>
+                <p className={styles.label}>Real-time AI race strategy</p>
                 <h1 id="pitwall-title">{pitwallProject.title}</h1>
+              </div>
+              <div>
                 <p className={styles.heroStatement}>The race keeps moving while the crews decide.</p>
-                <p className={styles.heroDescription}>Three AI pit crews manage tires, pace and risk on the same circuit. Follow what each crew knew, the order it gave, and what happened on track.</p>
-                <a className={styles.button} href="#race-replay"><Radio aria-hidden="true" /> Follow a pit call</a>
-              </header>
-
-              <figure className={styles.heroVisual}>
-                <div className={styles.screenBar}>
-                  <span><span className={styles.liveries} aria-hidden="true"><i /><i /><i /></span> Canopy Circuit</span>
-                  <span>Recorded DeepSeek run</span>
+                <p className={styles.heroDescription}>I built a racing simulator where three AI pit crews manage tires, pace and risk in real time. Every call leaves a record of what the crew knew, what it ordered and what happened on track.</p>
+                <div className={styles.heroActions}>
+                  <a className={styles.sourceButton} href={pitwallProject.code} target="_blank" rel="noreferrer" aria-label="View Pitwall source code"><Github aria-hidden="true" /> Source Code</a>
+                  <a className={styles.replayLink} href="#race-replay">Follow a pit call <ArrowDown aria-hidden="true" /></a>
                 </div>
-                <Image
-                  src="/images/pitwall/broadcast-dashboard.webp"
-                  alt="Pitwall broadcast showing the rain-soaked Canopy Circuit, three team cars, live standings and Team C’s recorded weight changes"
-                  width={1680}
-                  height={945}
-                  sizes="(max-width: 900px) 94vw, (max-width: 1400px) 57vw, 800px"
-                  priority
-                />
-                <figcaption>The broadcast keeps the race in view while you inspect a crew’s decisions and telemetry.</figcaption>
-              </figure>
-            </div>
+              </div>
+            </header>
+
+            <figure className={styles.heroVisual}>
+              <div className={styles.screenBar}>
+                <span><span className={styles.liveries} aria-hidden="true"><i /><i /><i /></span> Canopy Circuit</span>
+                <span>Recorded DeepSeek run</span>
+              </div>
+              <Image
+                src="/images/pitwall/broadcast-dashboard.webp"
+                alt="Pitwall broadcast showing the rain-soaked Canopy Circuit, three team cars, live standings and Team C’s recorded weight changes"
+                width={1680}
+                height={945}
+                sizes="100vw"
+                priority
+              />
+              <figcaption>The broadcast keeps the race in view while you inspect a crew’s decisions and telemetry.</figcaption>
+            </figure>
 
             <dl className={styles.proofStrip}>
               <div><dt>AI pit crews</dt><dd>3</dd></div>
               <div><dt>Race format</dt><dd>3 × 5 laps</dd></div>
               <div><dt>Project work</dt><dd>Design & full-stack build</dd></div>
-              <div><dt>Build timeline</dt><dd>Oct–Dec 2026</dd></div>
+              <div><dt>Development</dt><dd>Oct–Dec 2026</dd></div>
             </dl>
           </div>
         </section>
@@ -151,13 +164,12 @@ export function PitwallCaseStudy() {
 
         <section className={`${styles.shell} ${styles.section}`} id="inspiration">
           <div className={styles.split}>
-            <SectionHeading label="Inspiration" title="Why is everyone pitting now?">
-              A racing broadcast shows the stops, the gaps and the leaderboard. The pit wall has a harder problem. It has to decide whether the rain, tire wear or a rival’s move is worth giving up track position right now.
+            <SectionHeading label="Project overview" title="Why pit now?">
+              Rain, tire wear and a rival’s move can all make a pit stop worthwhile. I wanted to make the decision visible, from the evidence available to the crew through the time lost in pit lane.
             </SectionHeading>
             <aside className={styles.idea}>
-              <Flag aria-hidden="true" />
-              <h3>Make the decision visible.</h3>
-              <p>I built Pitwall to explore what happens when AI specialists share a goal but see different evidence. Racing gives those disagreements a deadline and measurable consequences. An early stop costs track time. Staying on slicks in the rain changes grip, wear and spin risk.</p>
+              <h3>Same race, three ways to decide</h3>
+              <p>I gave each team the same circuit and race rules, then varied how the Commander weighs specialist advice. Cars carry their tire and car condition between rounds, so a call in one round can change the options available in the next.</p>
             </aside>
           </div>
           <div className={styles.crewGrid} aria-label="Crew decision models">
@@ -173,77 +185,95 @@ export function PitwallCaseStudy() {
 
         <section className={styles.sectionBand} id="system">
           <div className={`${styles.shell} ${styles.section}`}>
-            <SectionHeading label="Implementation" title="From race event to engine action.">
-              Each crew has five specialists in Strategy, Tires, Weather, Reliability & Risk, and Opponent Analysis, plus a Commander and a Pitmaster. One active race second equals one real second. Cars follow their current orders while the crews deliberate independently.
+            <SectionHeading label="Architecture" title="From race event to engine action">
+              Each crew has five specialists in Strategy, Tires, Weather, Reliability &amp; Risk, and Opponent Analysis, plus a Commander and a Pitmaster. Cars follow their current orders at one race second per real second while crews deliberate independently.
             </SectionHeading>
             <ol className={styles.flow} aria-label="Race decision lifecycle">
               {raceLoop.map(({ title, copy }) => <li key={title}><h3>{title}</h3><p>{copy}</p></li>)}
             </ol>
             <div className={styles.boundaries}>
-              <article><CircuitBoard aria-hidden="true" /><div><h3>The engine owns the outcome</h3><p>Specialists advise and Commanders select. The engine applies orders, advances time, runs pit service and updates standings.</p></div></article>
-              <article><Gauge aria-hidden="true" /><div><h3>Each crew works with limited information</h3><p>Agents see permitted telemetry and public standings. Future weather, hidden random draws and rival radio stay private.</p></div></article>
-            </div>
-          </div>
-        </section>
-
-        <section className={`${styles.shell} ${styles.section}`} id="race-replay">
-          <SectionHeading label="Recorded race walkthrough" title="Rain hits at 42 seconds.">
-            In the November 27 DeepSeek run at Canopy Circuit (seed 37), all three cars were on medium slicks when the rain arrived. Every crew eventually fitted intermediates, but the timing and decision paths differed.
-          </SectionHeading>
-          <figure className={styles.figure}>
-            <Image
-              src="/images/pitwall/rain-crossover.webp"
-              alt="Pitwall’s rain crossover replay at 1:15.6, with the cars near the pit exit and all three intermediate-tire stops complete"
-              width={1312}
-              height={363}
-              sizes="(max-width: 1350px) 94vw, 1280px"
-            />
-            <figcaption><CloudRain aria-hidden="true" /> Journal frame 561. By 1:15.6, all three crews had completed the switch to intermediates.</figcaption>
-          </figure>
-          <div className={styles.crewGrid} aria-label="Recorded pit decisions">
-            {crews.map((crew) => (
-              <article className={styles.crewCard} data-team={crew.id} key={crew.id}>
-                <p className={styles.teamLabel}><span aria-hidden="true">{crew.id}</span> Team {crew.id}</p>
-                <h3>{crew.call}</h3>
-                <p>{crew.replay}</p>
-                <p className={styles.decisionTime}>Order accepted at <strong>{crew.accepted}</strong></p>
+              <article>
+                <CircuitBoard aria-hidden="true" />
+                <div>
+                  <h3>The engine owns the outcome</h3>
+                  <p>I modeled grip, wear, incidents and pit service in the simulation. Crossing 85%, 55% or 30% tire or car condition can trigger a review. A crew can call for the next legal stop or set a threshold for a later one.</p>
+                </div>
               </article>
-            ))}
-          </div>
-          <div className={styles.resultNote}>
-            <strong>8.0 s per stop</strong>
-            <p>Each car spent two seconds entering, four seconds changing tires and two seconds exiting. The journal links the accepted order to the measured service.</p>
+              <article>
+                <Gauge aria-hidden="true" />
+                <div>
+                  <h3>Crews reason from limited telemetry</h3>
+                  <p>Agents see their own telemetry and public standings. Future weather, random draws and rival radio stay private. The dashboard reconnects to the latest committed snapshot and can inspect older rounds from the journal.</p>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
 
-        <section className={styles.sectionBand} id="build">
+        <section className={`${styles.shell} ${styles.section}`} id="stack">
+          <SectionHeading label="Tech stack" title="A local, replayable system">
+            The React client talks to one FastAPI process. I can run the full workflow with scripted reasoning offline or connect to DeepSeek for live crew decisions.
+          </SectionHeading>
+          <dl className={styles.stack}>
+            {stack.map(({ area, tools, purpose }) => (
+              <div key={area}>
+                <dt>{area}</dt>
+                <dd><strong>{tools}</strong><p>{purpose}</p></dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className={styles.sectionBand} id="race-replay">
           <div className={`${styles.shell} ${styles.section}`}>
-            <div className={styles.split}>
-              <SectionHeading label="Development" title="How the build evolved.">
-                The project started with repeatable mechanics and grew into a real-time strategy broadcast. The biggest rewrite came when the cars had to keep moving through every provider delay and crew disagreement.
-              </SectionHeading>
-              <ol className={styles.milestones}>
-                {milestones.map(({ title, copy }) => <li key={title}><h3>{title}</h3><p>{copy}</p></li>)}
-              </ol>
-            </div>
-            <h3 className={styles.subheading}>Challenges and fixes</h3>
-            <div className={styles.challenges}>
-              {challenges.map(({ title, fix, evidence }) => (
-                <article key={title}>
-                  <h4>{title}</h4>
-                  <dl>
-                    <div><dt>Fix</dt><dd>{fix}</dd></div>
-                    <div><dt>Evidence</dt><dd>{evidence}</dd></div>
-                  </dl>
+            <SectionHeading label="Recorded race walkthrough" title="Rain hits at 42 seconds.">
+              In the November 27 DeepSeek run at Canopy Circuit (seed 37), all three cars were on medium slicks when the rain arrived. Every crew eventually fitted intermediates, but the timing and decision paths differed.
+            </SectionHeading>
+            <figure className={styles.figure}>
+              <Image
+                src="/images/pitwall/rain-crossover.webp"
+                alt="Pitwall’s rain crossover replay at 1:15.6, with the cars near the pit exit and all three intermediate-tire stops complete"
+                width={1312}
+                height={363}
+                sizes="100vw"
+              />
+              <figcaption><CloudRain aria-hidden="true" /> Journal frame 561. By 1:15.6, all three crews had completed the switch to intermediates.</figcaption>
+            </figure>
+            <div className={styles.crewGrid} aria-label="Recorded pit decisions">
+              {crews.map((crew) => (
+                <article className={styles.crewCard} data-team={crew.id} key={crew.id}>
+                  <p className={styles.teamLabel}><span aria-hidden="true">{crew.id}</span> Team {crew.id}</p>
+                  <h3>{crew.call}</h3>
+                  <p>{crew.replay}</p>
+                  <p className={styles.decisionTime}>Order accepted at <strong>{crew.accepted}</strong></p>
                 </article>
               ))}
             </div>
-            <dl className={styles.stack}>
-              <div><dt>Interface</dt><dd>React · TypeScript · Vite · SVG</dd></div>
-              <div><dt>Simulation & API</dt><dd>Python · FastAPI · Pydantic · WebSocket</dd></div>
-              <div><dt>Inference</dt><dd>DeepSeek · HTTPX · FakeLLM fixtures</dd></div>
-              <div><dt>Persistence & checks</dt><dd>SQLite · pytest · Vitest · Playwright</dd></div>
-            </dl>
+            <div className={styles.resultNote}>
+              <strong>8.0 s per stop</strong>
+              <p>Each car spent two seconds entering, four seconds changing tires and two seconds exiting. The journal links the accepted order to the measured service.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className={`${styles.shell} ${styles.section}`} id="build">
+          <SectionHeading label="Development" title="How I built PITWALL">
+            I started with a seeded prototype. The biggest rewrite came when I put the crews on a shared real-time clock and let each team finish decisions at its own pace.
+          </SectionHeading>
+          <ol className={styles.milestones} aria-label="Build milestones">
+            {milestones.map(({ title, copy }) => <li key={title}><h3>{title}</h3><p>{copy}</p></li>)}
+          </ol>
+          <h3 className={styles.subheading}>Engineering challenges</h3>
+          <div className={styles.challenges}>
+            {challenges.map(({ title, fix, evidence }) => (
+              <article key={title}>
+                <h4>{title}</h4>
+                <dl>
+                  <div><dt>What I changed</dt><dd>{fix}</dd></div>
+                  <div><dt>What I observed</dt><dd>{evidence}</dd></div>
+                </dl>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -263,7 +293,7 @@ export function PitwallCaseStudy() {
                 alt="The reopened Agents inspector shows Team C’s first weight change committed at 1:08.4, with before, proposed and committed shares for all five specialists"
                 width={1180}
                 height={452}
-                sizes="(max-width: 850px) 94vw, 57vw"
+                sizes="(max-width: 900px) 100vw, 60vw"
               />
               <figcaption>Read-only race history shows the proposal and the weights that actually took effect.</figcaption>
             </figure>

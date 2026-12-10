@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import type { FormEvent, ReactNode, RefObject } from "react";
 
-import { owner, panelTitles, projects } from "@/data/content";
+import { owner, panelTitles, pitwallProject, projects } from "@/data/content";
 import { isHobbyPanel, PortfolioBackdrop, PortfolioHome, PortfolioNavigation, type ScreenPanel } from "./PortfolioHome";
 import PortfolioInterests from "./PortfolioMore";
 import PortfolioMusic from "./PortfolioMusic";
@@ -26,10 +26,12 @@ function ProjectCard({ project }: { project: Project }) {
   const art = "art" in project ? project.art : undefined;
   const featured = "featured" in project && project.featured;
   const projectPage = "href" in project ? project.href : undefined;
-  const externalLinks = "demo" in project ? project : undefined;
+  const demo = "demo" in project ? project.demo : undefined;
+  const code = "code" in project ? project.code : undefined;
+  const hasCaseStudy = projectPage && (demo || code);
 
   return (
-    <article className="portfolio-cut portfolio-project">
+    <article className="portfolio-cut portfolio-project" data-wide={project === pitwallProject || undefined}>
       <div className="portfolio-cut portfolio-project-art" data-art={art} data-preview={"image" in project}>
         {art && <Art name={art} />}
         {"image" in project && <img className="portfolio-project-preview" src={project.image} alt={project.alt} />}
@@ -45,25 +47,25 @@ function ProjectCard({ project }: { project: Project }) {
           {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
         </ul>}
       </div>
-      {(projectPage || externalLinks) && <div className="portfolio-project-actions">
+      {(projectPage || demo || code) && <div className="portfolio-project-actions">
         {projectPage && (
           <Link className="portfolio-cut portfolio-action" href={projectPage}
-            aria-label={externalLinks ? "View Case Study for " + project.title : "View Project " + project.title}>
-            {externalLinks ? "View Case Study" : (
+            aria-label={hasCaseStudy ? "View Case Study for " + project.title : "View Project " + project.title}>
+            {hasCaseStudy ? "View Case Study" : (
               <><span className="portfolio-play" aria-hidden="true" /> View Project</>
             )}
           </Link>
         )}
-        {externalLinks && (
-          <>
-            <a className={projectPage ? "portfolio-project-link" : "portfolio-cut portfolio-action"}
-              href={externalLinks.demo} target="_blank" rel="noreferrer" aria-label={"Open " + project.title + " live demo"}>
-              <span className="portfolio-play" aria-hidden="true" /> Live Demo
-            </a>
-            <a className="portfolio-project-link" href={externalLinks.code} target="_blank" rel="noreferrer" aria-label={"View " + project.title + " source code"}>
-              <Github aria-hidden="true" /> Source Code
-            </a>
-          </>
+        {demo && (
+          <a className={projectPage ? "portfolio-project-link" : "portfolio-cut portfolio-action"}
+            href={demo} target="_blank" rel="noreferrer" aria-label={"Open " + project.title + " live demo"}>
+            <span className="portfolio-play" aria-hidden="true" /> Live Demo
+          </a>
+        )}
+        {code && (
+          <a className="portfolio-project-link" href={code} target="_blank" rel="noreferrer" aria-label={"View " + project.title + " source code"}>
+            <Github aria-hidden="true" /> Source Code
+          </a>
         )}
       </div>}
     </article>
